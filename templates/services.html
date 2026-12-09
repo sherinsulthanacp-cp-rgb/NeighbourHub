@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Services | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+    .services-hero {
+        text-align: center;
+        padding: 65px 20px;
+        background: linear-gradient(135deg, #e0f2ec, #f5f8f7);
+    }
+
+    .services-hero h1 {
+        color: #21483d;
+        font-size: 38px;
+        margin-bottom: 15px;
+    }
+
+    .services-hero p {
+        color: #64756e;
+        line-height: 1.8;
+        max-width: 650px;
+        margin: auto;
+    }
+
+    .services-section {
+        padding: 55px 8%;
+    }
+
+    .services-section h2 {
+        text-align: center;
+        color: #21483d;
+        font-size: 30px;
+        margin-bottom: 35px;
+    }
+
+    .services-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    .service-card {
+        background: white;
+        padding: 30px 25px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        transition: 0.3s;
+    }
+
+    .service-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.10);
+    }
+
+    .service-icon {
+        font-size: 38px;
+        margin-bottom: 15px;
+    }
+
+    .service-card h3 {
+        color: #087f6e;
+        font-size: 20px;
+        margin-bottom: 12px;
+    }
+
+    .service-card p {
+        color: #64756e;
+        font-size: 14px;
+        line-height: 1.8;
+        min-height: 75px;
+    }
+
+    .service-btn {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 10px 18px;
+        background: #087f6e;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .service-btn:hover {
+        background: #065f53;
+    }
+
+    @media (max-width: 768px) {
+        .services-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .services-hero h1 {
+            font-size: 32px;
+        }
+    }
+
+    @media (max-width: 500px) {
+        .services-container {
+            grid-template-columns: 1fr;
+        }
+
+        .services-section {
+            padding: 40px 20px;
+        }
+
+        .services-hero h1 {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<!-- Services Hero -->
+<section class="services-hero">
+    <h1>Explore Local Services</h1>
+
+    <p>
+        Find trusted service providers in your neighbourhood.
+        Get the help you need and connect with local professionals.
+    </p>
+</section>
+
+<!-- Services List -->
+<section class="services-section">
+
+    <h2>Available Services</h2>
+
+    <div class="services-container">
+
+        <div class="service-card">
+            <div class="service-icon">🔧</div>
+            <h3>Home Repair</h3>
+            <p>
+                Find professionals for home maintenance
+                and repair services.
+            </p>
+            <a href="/services/home-repair/" class="service-btn">View Details</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">🚰</div>
+            <h3>Plumbing</h3>
+            <p>
+                Connect with local plumbers for water
+                pipe and plumbing repairs.
+            </p>
+            <a href="/services/plumbing/" class="service-btn">View Details</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">⚡</div>
+            <h3>Electrical Services</h3>
+            <p>
+                Find electricians for electrical
+                maintenance and installation.
+            </p>
+            <a href="/services/electrical/" class="service-btn">View Details</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">🧹</div>
+            <h3>Cleaning Services</h3>
+            <p>
+                Discover local cleaning services
+                for your home and surroundings.
+            </p>
+            <a href="/services/cleaning/" class="service-btn">View Details</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">📚</div>
+            <h3>Tuition & Education</h3>
+            <p>
+                Find tutors and educational support
+                within your neighbourhood.
+            </p>
+            <a href="/services/tuition/" class="service-btn">View Details</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">🌱</div>
+            <h3>Gardening</h3>
+            <p>
+                Connect with gardening professionals
+                for plant care and garden maintenance.
+            </p>
+            <a href="/services/gardening/" class="service-btn">View Details</a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

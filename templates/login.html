@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.login-container {
+    max-width: 430px;
+    margin: 60px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.login-container h2 {
+    text-align: center;
+    color: #087f5b;
+    margin-bottom: 10px;
+}
+
+.login-container p {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.login-container label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: 500;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.login-container button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 25px;
+    background: #087f5b;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.login-container button:hover {
+    background: #066b4d;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.error-message {
+    color: red;
+    text-align: center;
+}
+</style>
+
+<div class="login-container">
+
+    <h2>Welcome Back!</h2>
+    <p>Login to your NeighbourHub Account</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Enter username" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter password" required>
+
+        <div style="text-align: right; margin: 10px 0;">
+    <a href="{% url 'password_reset' %}"
+       style="color: #087f5b; text-decoration: none;">
+        Forgot Password?
+    </a>
+</div>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="register-link">
+        Don't have an account?
+        <a href="{% url 'register' %}">Create Account</a>
+    </div>
+
+</div>
+
+{% endblock %}

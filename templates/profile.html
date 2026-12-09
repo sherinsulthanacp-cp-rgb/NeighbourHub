@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.profile-container {
+    max-width: 550px;
+    margin: 60px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.profile-container h2 {
+    text-align: center;
+    color: #087f5b;
+    margin-bottom: 10px;
+}
+
+.profile-subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 30px;
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    background: #e0f2eb;
+    color: #087f5b;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+    font-weight: bold;
+}
+
+.profile-info {
+    padding: 15px;
+    margin-bottom: 12px;
+    background: #f7faf8;
+    border-radius: 8px;
+}
+
+.profile-info label {
+    display: block;
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.profile-info strong {
+    color: #333;
+    font-size: 16px;
+}
+
+.profile-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.profile-buttons a {
+    text-align: center;
+    padding: 12px;
+    background: #087f5b;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.profile-buttons a:hover {
+    background: #066b4d;
+}
+</style>
+
+<div class="profile-container">
+
+    <div class="profile-avatar">
+        {{ request.user.username|first|upper }}
+    </div>
+
+    <h2>My Profile</h2>
+    <p class="profile-subtitle">Your NeighbourHub Account</p>
+
+    <div class="profile-info">
+        <label>Username</label>
+        <strong>{{ request.user.username }}</strong>
+    </div>
+
+    <div class="profile-info">
+        <label>Email Address</label>
+        <strong>
+            {{ request.user.email|default:"Not provided" }}
+        </strong>
+    </div>
+
+    <div class="profile-info">
+        <label>First Name</label>
+        <strong>
+            {{ request.user.first_name|default:"Not provided" }}
+        </strong>
+    </div>
+
+    <div class="profile-info">
+        <label>Last Name</label>
+        <strong>
+            {{ request.user.last_name|default:"Not provided" }}
+        </strong>
+    </div>
+
+    <div class="profile-buttons">
+
+        <a href="{% url 'edit_profile' %}">
+            Edit Profile
+        </a>
+
+        <a href="{% url 'change_password' %}">
+            Change Password
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

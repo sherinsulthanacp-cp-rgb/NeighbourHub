@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-container {
+    max-width: 480px;
+    margin: 60px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.edit-container h2 {
+    text-align: center;
+    color: #087f5b;
+    margin-bottom: 10px;
+}
+
+.edit-container p {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.edit-container label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: 500;
+}
+
+.edit-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.edit-container button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 25px;
+    background: #087f5b;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.edit-container button:hover {
+    background: #066b4d;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #087f5b;
+    text-decoration: none;
+}
+</style>
+
+<div class="edit-container">
+
+    <h2>Edit Profile</h2>
+    <p>Update your account information</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <label>First Name</label>
+        <input type="text"
+               name="first_name"
+               value="{{ request.user.first_name }}"
+               placeholder="Enter first name">
+
+        <label>Last Name</label>
+        <input type="text"
+               name="last_name"
+               value="{{ request.user.last_name }}"
+               placeholder="Enter last name">
+
+        <label>Email Address</label>
+        <input type="email"
+               name="email"
+               value="{{ request.user.email }}"
+               placeholder="Enter email address">
+
+        <button type="submit">Save Changes</button>
+
+    </form>
+
+    <a href="{% url 'profile' %}" class="back-link">
+        Back to Profile
+    </a>
+
+</div>
+
+{% endblock %}

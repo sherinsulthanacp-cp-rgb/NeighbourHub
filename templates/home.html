@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Hero Section */
+    .hero {
+        min-height: 70vh;
+        padding: 80px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        background: linear-gradient(135deg, #e0f2ec, #f5f8f7);
+    }
+
+    .hero .tagline {
+        color: #087f6e;
+        font-size: 14px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+    }
+
+    .hero h1 {
+        max-width: 850px;
+        font-size: 48px;
+        line-height: 1.2;
+        color: #21483d;
+        margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+        color: #087f6e;
+    }
+
+    .hero p {
+        max-width: 650px;
+        color: #64756e;
+        font-size: 17px;
+        line-height: 1.8;
+        margin-bottom: 30px;
+    }
+
+    .explore-btn {
+        display: inline-block;
+        background-color: #087f6e;
+        color: white;
+        padding: 14px 28px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .explore-btn:hover {
+        background-color: #065f53;
+        transform: translateY(-2px);
+    }
+
+    /* Introduction Section */
+    .intro {
+        padding: 60px 8%;
+        text-align: center;
+    }
+
+    .intro h2 {
+        color: #21483d;
+        font-size: 32px;
+        margin-bottom: 18px;
+    }
+
+    .intro p {
+        max-width: 750px;
+        margin: auto;
+        color: #64756e;
+        line-height: 1.8;
+        font-size: 16px;
+    }
+
+    /* Feature Cards */
+    .features {
+        padding: 30px 8% 70px;
+    }
+
+    .features h2 {
+        text-align: center;
+        font-size: 30px;
+        color: #21483d;
+        margin-bottom: 35px;
+    }
+
+    .feature-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    .feature-card {
+        background-color: white;
+        padding: 30px 24px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        transition: 0.3s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.09);
+    }
+
+    .feature-icon {
+        font-size: 35px;
+        margin-bottom: 18px;
+    }
+
+    .feature-card h3 {
+        color: #087f6e;
+        font-size: 20px;
+        margin-bottom: 12px;
+    }
+
+    .feature-card p {
+        color: #64756e;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    /* Call To Action */
+    .join-section {
+        background-color: #173b32;
+        color: white;
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .join-section h2 {
+        font-size: 30px;
+        margin-bottom: 15px;
+    }
+
+    .join-section p {
+        color: #d5e5df;
+        line-height: 1.8;
+        margin-bottom: 25px;
+    }
+
+    .join-section a {
+        display: inline-block;
+        background-color: #f4a261;
+        color: #173b32;
+        padding: 13px 25px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .hero {
+            min-height: 60vh;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+        }
+
+        .hero p {
+            font-size: 15px;
+        }
+
+        .feature-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .intro h2,
+        .features h2,
+        .join-section h2 {
+            font-size: 26px;
+        }
+    }
+
+    @media (max-width: 500px) {
+        .hero h1 {
+            font-size: 30px;
+        }
+
+        .hero .tagline {
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .feature-container {
+            grid-template-columns: 1fr;
+        }
+
+        .intro,
+        .features {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero">
+
+    <div class="tagline">
+        Your Neighbourhood, Your Community
+    </div>
+
+    <h1>
+        Together, We Build
+        <span>Stronger Communities.</span>
+    </h1>
+
+    <p>
+        Discover trusted local services, connect with your neighbours,
+        share useful resources and make your neighbourhood a better place
+        for everyone.
+    </p>
+
+    <a href="/services/" class="explore-btn">
+        Explore Services &rarr;
+    </a>
+
+</section>
+
+<!-- Introduction Section -->
+<section class="intro">
+
+    <h2>Welcome to NeighbourHub</h2>
+
+    <p>
+        NeighbourHub is a community platform designed to bring people
+        closer together. Find local service providers, share announcements,
+        exchange useful items and support people in your neighbourhood
+        through one simple platform.
+    </p>
+
+</section>
+
+<!-- Features Section -->
+<section class="features">
+
+    <h2>What You Can Do</h2>
+
+    <div class="feature-container">
+
+        <div class="feature-card">
+            <div class="feature-icon">🏡</div>
+            <h3>Local Services</h3>
+            <p>
+                Discover nearby service providers and find the help
+                you need within your community.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🤝</div>
+            <h3>Community Support</h3>
+            <p>
+                Connect with neighbours, share announcements and
+                support one another when help is needed.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🎁</div>
+            <h3>Share Resources</h3>
+            <p>
+                Give away unused items and discover useful things
+                shared by other members of your neighbourhood.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Join Section -->
+<section class="join-section">
+
+    <h2>Be Part of Your Community!</h2>
+
+    <p>
+        Start connecting with your neighbours and discover what
+        your community has to offer.
+    </p>
+
+    <a href="/accounts/register/">
+        Join NeighbourHub
+    </a>
+
+</section>
+
+{% endblock %}

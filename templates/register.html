@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.register-container {
+    max-width: 450px;
+    margin: 60px auto;
+    padding: 35px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.register-container h2 {
+    text-align: center;
+    color: #087f5b;
+    margin-bottom: 10px;
+}
+
+.register-container p {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.register-container label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 7px;
+    font-weight: 500;
+}
+
+.register-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.register-container button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 25px;
+    background: #087f5b;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.register-container button:hover {
+    background: #066b4d;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.errorlist {
+    color: red;
+    font-size: 13px;
+}
+</style>
+
+<div class="register-container">
+
+    <h2>Create Account</h2>
+
+    <p>Join the NeighbourHub Community</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <label>Username</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+
+        <label>Password</label>
+        {{ form.password1 }}
+        {{ form.password1.errors }}
+
+        <label>Confirm Password</label>
+        {{ form.password2 }}
+        {{ form.password2.errors }}
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
+    </div>
+
+</div>
+
+{% endblock %}
