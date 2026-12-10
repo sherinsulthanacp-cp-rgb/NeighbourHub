@@ -73,6 +73,7 @@
     <p>Login to your NeighbourHub Account</p>
 
     <form method="POST">
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
         {% csrf_token %}
 
         <label>Username</label>

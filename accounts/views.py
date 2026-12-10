@@ -1,10 +1,16 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
-from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
+from django.contrib.auth import (
+    login,
+    authenticate,
+    logout,
+    update_session_auth_hash
+)
 from django.contrib.auth.decorators import login_required
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
-# USER REGISTRATION
+# User Registration
 def register(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
@@ -13,13 +19,14 @@ def register(request):
             user = form.save()
             login(request, user)
             return redirect('home')
+
     else:
         form = UserCreationForm()
 
     return render(request, 'register.html', {'form': form})
 
 
-# USER LOGIN
+# User Login
 def user_login(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -33,23 +40,36 @@ def user_login(request):
 
         if user is not None:
             login(request, user)
+
+            next_url = (
+                request.POST.get('next')
+                or request.GET.get('next')
+            )
+
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()}
+            ):
+                return redirect(next_url)
+
             return redirect('home')
 
     return render(request, 'login.html')
 
 
-# USER LOGOUT
+# User Logout
 def user_logout(request):
     logout(request)
     return redirect('home')
 
 
-# USER PROFILE
+# User Profile
 @login_required
 def profile(request):
     return render(request, 'profile.html')
 
-# EDIT PROFILE
+
+# Edit Profile
 @login_required
 def edit_profile(request):
     if request.method == 'POST':
@@ -64,7 +84,7 @@ def edit_profile(request):
     return render(request, 'edit_profile.html')
 
 
-# CHANGE PASSWORD
+# Change Password
 @login_required
 def change_password(request):
     if request.method == 'POST':
@@ -73,10 +93,17 @@ def change_password(request):
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)
+
             return redirect('profile')
+
     else:
         form = PasswordChangeForm(request.user)
-        
+
     for field in form.fields.values():
-     field.help_text = ''
-    return render(request, 'change_password.html', {'form': form})
+        field.help_text = ''
+
+    return render(
+        request,
+        'change_password.html',
+        {'form': form}
+    )

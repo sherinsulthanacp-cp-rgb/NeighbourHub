@@ -1,16 +1,22 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.models import User
+from django.db.models import Q
+from django.contrib import messages
+from django.views.decorators.http import require_POST
 
-# Create your views here.
+
+# Home Page
 def home(request):
-    return render(request,'home.html')
+    return render(request, 'home.html')
 
-#services page
+
+# Services Page
 def services(request):
-    return render(request,'services.html')
+    return render(request, 'services.html')
 
 
-#service details page
-
+# Service Details Page
 def service_detail(request, service_slug):
 
     services = {
@@ -59,3 +65,112 @@ def service_detail(request, service_slug):
     return render(request, 'service_detail.html', {
         'service': service
     })
+
+
+# Admin Dashboard
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
+def admin_dashboard(request):
+
+    total_users = User.objects.count()
+
+    active_users = User.objects.filter(is_active=True).count()
+
+    inactive_users = User.objects.filter(is_active=False).count()
+
+    recent_users = User.objects.order_by('-date_joined')[:5]
+
+    context = {
+        'total_users': total_users,
+        'active_users': active_users,
+        'inactive_users': inactive_users,
+        'recent_users': recent_users,
+    }
+
+    return render(request, 'admin_dashboard.html', context)
+
+
+# User Management
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
+def user_management(request):
+
+    search_query = request.GET.get('search', '')
+
+    users = User.objects.all().order_by('-date_joined')
+
+    if search_query:
+        users = users.filter(
+            Q(username__icontains=search_query) |
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query) |
+            Q(email__icontains=search_query)
+        )
+
+    context = {
+        'users': users,
+        'search_query': search_query,
+    }
+
+    return render(request, 'user_management.html', context)
+
+
+# Edit User
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
+def edit_user(request, user_id):
+
+    user = get_object_or_404(User, id=user_id)
+
+    if user.is_superuser:
+        messages.error(request, "Admin account cannot be edited here.")
+        return redirect('user_management')
+
+    if request.method == 'POST':
+
+        username = request.POST.get('username', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        is_active = request.POST.get('is_active') == 'on'
+
+        if not username:
+            messages.error(request, "Username is required.")
+
+        elif User.objects.filter(username=username).exclude(id=user.id).exists():
+            messages.error(request, "Username already exists.")
+
+        elif email and User.objects.filter(email=email).exclude(id=user.id).exists():
+            messages.error(request, "Email already exists.")
+
+        else:
+            user.username = username
+            user.first_name = first_name
+            user.last_name = last_name
+            user.email = email
+            user.is_active = is_active
+
+            user.save()
+
+            messages.success(request, "User updated successfully!")
+
+            return redirect('user_management')
+
+    return render(request, 'edit_user.html', {
+        'user': user
+    })
+
+
+# Delete User
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
+@require_POST
+def delete_user(request, user_id):
+
+    user = get_object_or_404(User, id=user_id)
+
+    if user.is_superuser:
+        messages.error(request, "Admin account cannot be deleted.")
+        return redirect('user_management')
+
+    user.delete()
+
+    messages.success(request, "User deleted successfully!")
+
+    return redirect('user_management')

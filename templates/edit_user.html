@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit User | NeighbourHub</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f8f5;
+            color: #263c32;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 60px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #087b5c;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #718078;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border: 1px solid #dce5df;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #087b5c;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .status input {
+            width: auto;
+            margin: 0;
+        }
+
+        button {
+            background: #087b5c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #056448;
+        }
+
+        .back {
+            display: inline-block;
+            margin-left: 12px;
+            color: #087b5c;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Edit User</h2>
+    <p>Update registered user details</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Username</label>
+        <input type="text" name="username"
+               value="{{ user.username }}" required>
+
+        <label>First Name</label>
+        <input type="text" name="first_name"
+               value="{{ user.first_name }}">
+
+        <label>Last Name</label>
+        <input type="text" name="last_name"
+               value="{{ user.last_name }}">
+
+        <label>Email</label>
+        <input type="email" name="email"
+               value="{{ user.email }}">
+
+        <div class="status">
+            <input type="checkbox" name="is_active"
+                   {% if user.is_active %}checked{% endif %}>
+            <label style="margin:0;">Active User</label>
+        </div>
+
+        <button type="submit">Save Changes</button>
+
+        <a href="{% url 'user_management' %}" class="back">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>
