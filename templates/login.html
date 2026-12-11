@@ -73,8 +73,14 @@
     <p>Login to your NeighbourHub Account</p>
 
     <form method="POST">
-        <input type="hidden" name="next" value="{{ request.GET.next }}">
-        {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.GET.next }}">
+    {% csrf_token %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="error-message">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
 
         <label>Username</label>
         <input type="text" name="username" placeholder="Enter username" required>

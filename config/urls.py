@@ -1,3 +1,4 @@
+
 from django.contrib import admin
 from django.urls import path, include
 from core import views
@@ -38,6 +39,20 @@ urlpatterns = [
         name='delete_user'
     ),
 
+    # Provider Management
+    path(
+        'admin-dashboard/providers/',
+        views.provider_management,
+        name='provider_management'
+    ),
+
+    # Edit Provider
+    path(
+        'admin-dashboard/providers/<int:user_id>/edit/',
+        views.edit_provider,
+        name='edit_provider'
+    ),
+
     # Services
     path(
         'services/',
@@ -57,5 +72,18 @@ urlpatterns = [
         'accounts/',
         include('accounts.urls')
     ),
+
+
+# Add Provider Service
+path(
+    'provider-dashboard/add-service/',
+    views.add_provider_service,
+    name='add_provider_service'
+),
+path(
+    'provider-dashboard/',
+    views.provider_dashboard,
+    name='provider_dashboard'
+),
 
 ]

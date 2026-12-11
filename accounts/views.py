@@ -9,6 +9,8 @@ from django.contrib.auth import (
 from django.contrib.auth.decorators import login_required
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from django.contrib import messages
+
 
 # User Registration
 def register(request):
@@ -52,7 +54,15 @@ def user_login(request):
             ):
                 return redirect(next_url)
 
+            # Provider Login Redirect
+            if hasattr(user, 'profile') and user.profile.role == 'provider':
+                return redirect('provider_dashboard')
+
+            # Normal User Login
             return redirect('home')
+
+        else:
+            messages.error(request, 'Invalid username or password.')
 
     return render(request, 'login.html')
 

@@ -1,0 +1,182 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Provider | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-container {
+    max-width: 650px;
+    margin: 45px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.edit-container h2 {
+    margin-bottom: 8px;
+    color: #222;
+}
+
+.edit-description {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    color: #444;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.form-group input:focus {
+    border-color: #2563eb;
+}
+
+.status-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.status-box input {
+    width: auto;
+}
+
+.status-box label {
+    margin: 0;
+    color: #444;
+}
+
+.button-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.save-btn {
+    padding: 12px 22px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.cancel-btn {
+    padding: 12px 22px;
+    background: #eee;
+    color: #333;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+@media(max-width: 600px) {
+    .edit-container {
+        margin: 20px 12px;
+        padding: 22px;
+    }
+}
+</style>
+
+<div class="edit-container">
+
+    <h2>Provider Details</h2>
+
+    <p class="edit-description">
+        View and update service provider information.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Username</label>
+            <input
+                type="text"
+                name="username"
+                value="{{ provider.username }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>First Name</label>
+            <input
+                type="text"
+                name="first_name"
+                value="{{ provider.first_name }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Last Name</label>
+            <input
+                type="text"
+                name="last_name"
+                value="{{ provider.last_name }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input
+                type="email"
+                name="email"
+                value="{{ provider.email }}"
+            >
+        </div>
+
+        <div class="status-box">
+
+            <input
+                type="checkbox"
+                name="is_active"
+                id="is_active"
+                {% if provider.is_active %}checked{% endif %}
+            >
+
+            <label for="is_active">
+                Active Provider
+            </label>
+
+        </div>
+
+        <div class="button-group">
+
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+
+            <a
+                href="{% url 'provider_management' %}"
+                class="cancel-btn"
+            >
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

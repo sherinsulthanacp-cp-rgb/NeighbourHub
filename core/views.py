@@ -5,7 +5,8 @@ from django.db.models import Q
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from accounts.models import Profile
-
+from .models import ProviderService
+from django.contrib.auth.decorators import login_required
 
 # Home Page
 def home(request):
@@ -213,3 +214,153 @@ def delete_user(request, user_id):
 
     messages.success(request, "User deleted successfully!")
     return redirect('user_management')
+
+
+
+# Provider Management
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
+def provider_management(request):
+
+    search_query = request.GET.get('search', '')
+
+    providers = Profile.objects.filter(
+        role='provider'
+    ).select_related('user').order_by('-user__date_joined')
+
+    if search_query:
+        providers = providers.filter(
+            Q(user__username__icontains=search_query) |
+            Q(user__first_name__icontains=search_query) |
+            Q(user__last_name__icontains=search_query) |
+            Q(user__email__icontains=search_query)
+        )
+
+    context = {
+        'providers': providers,
+        'search_query': search_query,
+    }
+
+    return render(request, 'provider_management.html', context)
+
+
+
+# Edit Provider
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
+def edit_provider(request, user_id):
+
+    provider = get_object_or_404(
+        User,
+        id=user_id,
+        profile__role='provider'
+    )
+
+    if request.method == 'POST':
+
+        username = request.POST.get('username', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        is_active = request.POST.get('is_active') == 'on'
+
+        # Check empty username
+        if not username:
+            messages.error(request, "Username is required.")
+
+        # Check duplicate username
+        elif User.objects.filter(
+            username=username
+        ).exclude(id=provider.id).exists():
+
+            messages.error(request, "Username already exists.")
+
+        # Check duplicate email
+        elif email and User.objects.filter(
+            email=email
+        ).exclude(id=provider.id).exists():
+
+            messages.error(request, "Email already exists.")
+
+        else:
+
+            provider.username = username
+            provider.first_name = first_name
+            provider.last_name = last_name
+            provider.email = email
+            provider.is_active = is_active
+
+            provider.save()
+
+            messages.success(
+                request,
+                "Provider details updated successfully!"
+            )
+
+            return redirect('provider_management')
+
+    context = {
+        'provider': provider,
+    }
+
+    return render(request, 'edit_provider.html', context)
+
+
+
+
+# Provider Add Service
+@user_passes_test(
+    lambda user: user.is_authenticated
+    and hasattr(user, 'profile')
+    and user.profile.role == 'provider'
+)
+def add_provider_service(request):
+
+    if request.method == 'POST':
+
+        service_category = request.POST.get('service_category')
+        phone_number = request.POST.get('phone_number', '').strip()
+        location = request.POST.get('location', '').strip()
+        description = request.POST.get('description', '').strip()
+        is_available = request.POST.get('is_available') == 'on'
+
+        if not service_category or not phone_number or not location:
+            messages.error(request, "Please fill all required fields.")
+
+        else:
+            ProviderService.objects.create(
+                provider=request.user,
+                service_category=service_category,
+                phone_number=phone_number,
+                location=location,
+                description=description,
+                is_available=is_available
+            )
+
+            messages.success(
+                request,
+                "Your service has been added successfully!"
+            )
+
+            return redirect('add_provider_service')
+
+    context = {
+        'service_choices': ProviderService.SERVICE_CHOICES,
+    }
+
+    return render(
+        request,
+        'add_provider_service.html',
+        context
+    )
+
+
+
+# Provider Dashboard
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def provider_dashboard(request):
+
+    if not hasattr(request.user, 'profile') or request.user.profile.role != 'provider':
+        return redirect('home')
+
+    return render(request, 'provider_dashboard.html')

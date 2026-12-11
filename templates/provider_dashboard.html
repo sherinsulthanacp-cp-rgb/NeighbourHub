@@ -1,0 +1,103 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Provider Dashboard | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.provider-dashboard {
+    max-width: 1000px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.dashboard-heading {
+    margin-bottom: 30px;
+}
+
+.dashboard-heading h2 {
+    color: #222;
+    margin-bottom: 8px;
+}
+
+.dashboard-heading p {
+    color: #777;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 28px;
+    border-radius: 15px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    text-align: center;
+}
+
+.dashboard-card h3 {
+    color: #222;
+    margin-bottom: 10px;
+}
+
+.dashboard-card p {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.dashboard-btn {
+    display: inline-block;
+    padding: 11px 22px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.dashboard-btn:hover {
+    background: #1d4ed8;
+    color: white;
+}
+</style>
+
+<div class="provider-dashboard">
+
+    <div class="dashboard-heading">
+        <h2>Provider Dashboard</h2>
+
+        <p>
+            Welcome, {{ request.user.username }}!
+            Manage your services through your dashboard.
+        </p>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <!-- Add Service -->
+        <div class="dashboard-card">
+
+            <h3>➕ Add Service</h3>
+
+            <p>
+                Add your service details and make them available
+                to NeighbourHub users.
+            </p>
+
+            <a href="{% url 'add_provider_service' %}"
+               class="dashboard-btn">
+                Add Service
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
