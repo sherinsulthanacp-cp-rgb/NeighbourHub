@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 from django.contrib import messages
 from django.views.decorators.http import require_POST
+from accounts.models import Profile
 
 
 # Home Page
@@ -72,9 +73,7 @@ def service_detail(request, service_slug):
 def admin_dashboard(request):
 
     total_users = User.objects.count()
-
     active_users = User.objects.filter(is_active=True).count()
-
     inactive_users = User.objects.filter(is_active=False).count()
 
     recent_users = User.objects.order_by('-date_joined')[:5]
@@ -95,6 +94,35 @@ def user_management(request):
 
     search_query = request.GET.get('search', '')
 
+    # Change User Role
+    if request.method == 'POST':
+
+        user_id = request.POST.get('user_id')
+        new_role = request.POST.get('role')
+
+        selected_user = get_object_or_404(User, id=user_id)
+
+        if selected_user.is_superuser:
+            messages.error(request, "Admin role cannot be changed.")
+
+        elif new_role not in dict(Profile.ROLE_CHOICES):
+            messages.error(request, "Invalid role selected.")
+
+        else:
+            profile, created = Profile.objects.get_or_create(
+                user=selected_user
+            )
+
+            profile.role = new_role
+            profile.save()
+
+            messages.success(
+                request,
+                "User role updated successfully!"
+            )
+
+        return redirect('user_management')
+
     users = User.objects.all().order_by('-date_joined')
 
     if search_query:
@@ -104,6 +132,21 @@ def user_management(request):
             Q(last_name__icontains=search_query) |
             Q(email__icontains=search_query)
         )
+
+    # Get each user's role
+    for user in users:
+
+        if user.is_superuser:
+            user.display_role = 'Admin'
+            user.profile_role = ''
+
+        else:
+            profile, created = Profile.objects.get_or_create(
+                user=user
+            )
+
+            user.display_role = profile.get_role_display()
+            user.profile_role = profile.role
 
     context = {
         'users': users,
@@ -150,12 +193,9 @@ def edit_user(request, user_id):
             user.save()
 
             messages.success(request, "User updated successfully!")
-
             return redirect('user_management')
 
-    return render(request, 'edit_user.html', {
-        'user': user
-    })
+    return render(request, 'edit_user.html', {'user': user})
 
 
 # Delete User
@@ -172,5 +212,4 @@ def delete_user(request, user_id):
     user.delete()
 
     messages.success(request, "User deleted successfully!")
-
     return redirect('user_management')

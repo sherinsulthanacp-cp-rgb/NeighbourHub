@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>User Management | NeighbourHub</title>
 
     <style>
@@ -108,7 +109,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 1000px;
         }
 
         th, td {
@@ -160,11 +161,40 @@
             display: inline;
         }
 
+        /* ROLE SECTION */
+
+        .role-form {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .role-form select {
+            padding: 8px;
+            border: 1px solid #dce5df;
+            border-radius: 6px;
+            background: white;
+            color: #263c32;
+        }
+
+        .role-name {
+            color: #087b5c;
+            font-weight: bold;
+        }
+
         .back-btn {
             display: inline-block;
             margin-top: 20px;
             color: #087b5c;
             text-decoration: none;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+            background: #e5f3ed;
+            color: #087b5c;
         }
 
         @media (max-width: 750px) {
@@ -184,7 +214,7 @@
 
 <body>
 
-    <!-- Sidebar -->
+    <!-- SIDEBAR -->
 
     <div class="sidebar">
 
@@ -211,7 +241,7 @@
     </div>
 
 
-    <!-- Main Content -->
+    <!-- MAIN CONTENT -->
 
     <div class="main">
 
@@ -229,7 +259,22 @@
             <h3>Registered Users</h3>
 
 
-            <!-- Search Form -->
+            <!-- SUCCESS / ERROR MESSAGES -->
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <!-- SEARCH FORM -->
 
             <form method="GET" class="search-form">
 
@@ -247,7 +292,7 @@
             </form>
 
 
-            <!-- Users Table -->
+            <!-- USERS TABLE -->
 
             <div class="table-wrapper">
 
@@ -261,6 +306,7 @@
                             <th>Email</th>
                             <th>Date Joined</th>
                             <th>Status</th>
+                            <th>Role</th>
                             <th>Actions</th>
                         </tr>
 
@@ -273,10 +319,14 @@
 
                         <tr>
 
+                            <!-- USERNAME -->
+
                             <td>
                                 {{ user.username }}
                             </td>
 
+
+                            <!-- FULL NAME -->
 
                             <td>
 
@@ -290,15 +340,21 @@
                             </td>
 
 
+                            <!-- EMAIL -->
+
                             <td>
                                 {{ user.email|default:"-" }}
                             </td>
 
 
+                            <!-- DATE JOINED -->
+
                             <td>
                                 {{ user.date_joined|date:"d M Y" }}
                             </td>
 
+
+                            <!-- STATUS -->
 
                             <td>
 
@@ -319,7 +375,65 @@
                             </td>
 
 
-                            <!-- Edit and Delete -->
+                            <!-- ROLE MANAGEMENT -->
+
+                            <td>
+
+                                {% if user.is_superuser %}
+
+                                    <span class="role-name">
+                                        Admin
+                                    </span>
+
+                                {% else %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'user_management' %}"
+                                        class="role-form"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <input
+                                            type="hidden"
+                                            name="user_id"
+                                            value="{{ user.id }}"
+                                        >
+
+                                        <select name="role">
+
+                                            <option
+                                                value="user"
+                                                {% if user.profile_role == 'user' %}selected{% endif %}
+                                            >
+                                                Normal User
+                                            </option>
+
+                                            <option
+                                                value="provider"
+                                                {% if user.profile_role == 'provider' %}selected{% endif %}
+                                            >
+                                                Service Provider
+                                            </option>
+
+                                        </select>
+
+                                        <button
+                                            type="submit"
+                                            class="action-btn edit-btn"
+                                        >
+                                            Update
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- EDIT AND DELETE -->
 
                             <td>
 
@@ -358,7 +472,7 @@
 
                         <tr>
 
-                            <td colspan="6">
+                            <td colspan="7">
                                 No users found.
                             </td>
 
@@ -372,6 +486,8 @@
 
             </div>
 
+
+            <!-- BACK BUTTON -->
 
             <a
                 href="{% url 'admin_dashboard' %}"
