@@ -144,6 +144,8 @@
 
                 <a href="{% url 'profile' %}">My Profile</a>
 
+                <a href="{% url 'my_service_requests' %}">My Requests</a>
+
                 <!-- Provider Dashboard -->
                 {% if user.profile.role == 'provider' %}
                     <a href="{% url 'provider_dashboard' %}">

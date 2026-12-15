@@ -1,0 +1,115 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Community Post | NeighbourHub{% endblock %}
+
+{% block extra_css %}
+<style>
+.edit-container {
+    max-width: 700px;
+    margin: 45px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.edit-container h2 {
+    color: #087f5b;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.edit-container input,
+.edit-container textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 18px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.edit-container textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.edit-btn {
+    background: #087f5b;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.cancel-btn {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 12px 20px;
+    background: #eee;
+    color: #333;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.edit-btn:hover {
+    background: #066b4d;
+}
+
+@media(max-width: 600px) {
+    .edit-container {
+        margin: 25px 10px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="edit-container">
+
+    <h2>Edit Community Post</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color:green; margin-bottom:15px;">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="title"
+            value="{{ post.title }}"
+            maxlength="200"
+            placeholder="Enter post title"
+            required
+        >
+
+        <textarea
+            name="content"
+            placeholder="Write something..."
+            required
+        >{{ post.content }}</textarea>
+
+        <button type="submit" class="edit-btn">
+            Update Post
+        </button>
+
+        <a href="{% if user.is_superuser %}{% url 'admin_community_management' %}{% else %}{% url 'community' %}{% endif %}"
+           class="cancel-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

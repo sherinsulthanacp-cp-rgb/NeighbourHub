@@ -1,9 +1,11 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Service Details | NeighbourHub{% endblock %}
 
 {% block extra_css %}
 <style>
+
 .detail-hero {
     text-align: center;
     padding: 60px 20px;
@@ -55,19 +57,33 @@
     padding: 12px 25px;
     border-radius: 7px;
     text-decoration: none;
-    margin-top: 25px;
+    margin-top: 15px;
 }
+
+.detail-btn:hover {
+    background: #065e50;
+}
+
+.provider-section {
+    margin-top: 45px;
+}
+
 </style>
 {% endblock %}
+
 
 {% block content %}
 
 {% if service %}
 
 <section class="detail-hero">
+
     <h1>{{ service.name }}</h1>
+
     <p>Find trusted professionals in your neighbourhood.</p>
+
 </section>
+
 
 <section class="detail-container">
 
@@ -75,18 +91,82 @@
 
     <p>{{ service.description }}</p>
 
+
     <h2>What We Offer</h2>
 
     <div class="service-list">
 
         {% for feature in service.features %}
+
         <div class="service-item">
+
             <h3>✓ {{ feature }}</h3>
+
             <p>Explore this service with NeighbourHub.</p>
+
         </div>
+
         {% endfor %}
 
     </div>
+
+
+    <!-- Available Providers -->
+
+    <div class="provider-section">
+
+        <h2>Available Service Providers</h2>
+
+        <div class="service-list">
+
+            {% for provider in providers %}
+
+            <div class="service-item">
+
+                <h3>
+                    {{ provider.provider.get_full_name|default:provider.provider.username }}
+                </h3>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ provider.location }}
+                </p>
+
+                <p>
+                    <strong>Service:</strong>
+                    {{ provider.get_service_category_display }}
+                </p>
+
+                <p>{{ provider.description }}</p>
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'service_request' provider.id %}"
+                       class="detail-btn">
+                        Request Service
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}"
+                       class="detail-btn">
+                        Login to Request
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+
+            <p>No service providers available currently.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
 
     <a href="/services/" class="detail-btn">
         Back to Services

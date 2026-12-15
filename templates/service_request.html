@@ -1,0 +1,139 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Request Service | NeighbourHub{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.request-container {
+    max-width: 650px;
+    margin: 50px auto;
+    padding: 30px;
+    background: #f5f9f7;
+    border-radius: 15px;
+}
+
+.request-container h2 {
+    text-align: center;
+    color: #176b58;
+    margin-bottom: 25px;
+}
+
+.provider-info {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.provider-info h3 {
+    color: #176b58;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+}
+
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    resize: vertical;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.request-btn {
+    width: 100%;
+    padding: 13px;
+    background: #087e68;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.request-btn:hover {
+    background: #065e50;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 20px;
+    color: #176b58;
+    text-decoration: none;
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="request-container">
+
+    <h2>Request a Service</h2>
+
+    <div class="provider-info">
+
+        <h3>
+            {{ provider_service.provider.get_full_name|default:provider_service.provider.username }}
+        </h3>
+
+        <p>
+            <strong>Service:</strong>
+            {{ provider_service.get_service_category_display }}
+        </p>
+
+        <p>
+            <strong>Location:</strong>
+            {{ provider_service.location }}
+        </p>
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+
+            <label for="request_message">
+                Describe Your Requirement
+            </label>
+
+            <textarea
+                id="request_message"
+                name="request_message"
+                rows="5"
+                placeholder="Explain what service you need..."
+                required
+            ></textarea>
+
+        </div>
+
+        <button type="submit" class="request-btn">
+            Submit Request
+        </button>
+
+    </form>
+
+    <a href="{% url 'service_detail' provider_service.service_category %}"
+       class="back-btn">
+        ← Back to Service
+    </a>
+
+</div>
+
+{% endblock %}
+

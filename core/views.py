@@ -1,12 +1,15 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.decorators import user_passes_test, login_required
 from django.contrib.auth.models import User
 from django.db.models import Q
 from django.contrib import messages
 from django.views.decorators.http import require_POST
+
 from accounts.models import Profile
-from .models import ProviderService
-from django.contrib.auth.decorators import login_required
+from .models import ProviderService, ServiceRequest
+from .models import ProviderService, ServiceRequest, CommunityPost
+
 
 # Home Page
 def home(request):
@@ -64,9 +67,17 @@ def service_detail(request, service_slug):
     if not service:
         return render(request, 'service_detail.html', {'service': None})
 
-    return render(request, 'service_detail.html', {
-        'service': service
-    })
+    providers = ProviderService.objects.filter(
+        service_category=service_slug,
+        is_available=True
+    ).select_related('provider')
+
+    context = {
+        'service': service,
+        'providers': providers
+    }
+
+    return render(request, 'service_detail.html', context)
 
 
 # Admin Dashboard
@@ -95,7 +106,6 @@ def user_management(request):
 
     search_query = request.GET.get('search', '')
 
-    # Change User Role
     if request.method == 'POST':
 
         user_id = request.POST.get('user_id')
@@ -134,7 +144,6 @@ def user_management(request):
             Q(email__icontains=search_query)
         )
 
-    # Get each user's role
     for user in users:
 
         if user.is_superuser:
@@ -216,7 +225,6 @@ def delete_user(request, user_id):
     return redirect('user_management')
 
 
-
 # Provider Management
 @user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 def provider_management(request):
@@ -243,7 +251,6 @@ def provider_management(request):
     return render(request, 'provider_management.html', context)
 
 
-
 # Edit Provider
 @user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 def edit_provider(request, user_id):
@@ -262,18 +269,15 @@ def edit_provider(request, user_id):
         email = request.POST.get('email', '').strip()
         is_active = request.POST.get('is_active') == 'on'
 
-        # Check empty username
         if not username:
             messages.error(request, "Username is required.")
 
-        # Check duplicate username
         elif User.objects.filter(
             username=username
         ).exclude(id=provider.id).exists():
 
             messages.error(request, "Username already exists.")
 
-        # Check duplicate email
         elif email and User.objects.filter(
             email=email
         ).exclude(id=provider.id).exists():
@@ -302,8 +306,6 @@ def edit_provider(request, user_id):
     }
 
     return render(request, 'edit_provider.html', context)
-
-
 
 
 # Provider Add Service
@@ -353,10 +355,7 @@ def add_provider_service(request):
     )
 
 
-
 # Provider Dashboard
-from django.contrib.auth.decorators import login_required
-
 @login_required
 def provider_dashboard(request):
 
@@ -364,3 +363,288 @@ def provider_dashboard(request):
         return redirect('home')
 
     return render(request, 'provider_dashboard.html')
+
+
+# Provider Received Service Requests
+@login_required
+def provider_received_requests(request):
+
+    if not hasattr(request.user, 'profile') or request.user.profile.role != 'provider':
+        return redirect('home')
+
+    received_requests = ServiceRequest.objects.filter(
+        provider_service__provider=request.user
+    ).select_related(
+        'user',
+        'provider_service'
+    ).order_by('-created_at')
+
+    context = {
+        'received_requests': received_requests
+    }
+
+    return render(
+        request,
+        'provider_received_requests.html',
+        context
+    )
+
+
+# User Service Request
+@login_required
+def service_request(request, provider_id):
+
+    provider_service = get_object_or_404(
+        ProviderService,
+        id=provider_id,
+        is_available=True
+    )
+
+    if provider_service.provider == request.user:
+        messages.error(
+            request,
+            "You cannot request your own service."
+        )
+        return redirect(
+            'service_detail',
+            service_slug=provider_service.service_category
+        )
+
+    if request.method == 'POST':
+
+        request_message = request.POST.get(
+            'request_message', ''
+        ).strip()
+
+        if not request_message:
+            messages.error(
+                request,
+                "Please enter your service requirements."
+            )
+
+        else:
+            ServiceRequest.objects.create(
+                user=request.user,
+                provider_service=provider_service,
+                request_message=request_message
+            )
+
+            messages.success(
+                request,
+                "Your service request has been submitted successfully!"
+            )
+
+            return redirect(
+                'service_detail',
+                service_slug=provider_service.service_category
+            )
+
+    context = {
+        'provider_service': provider_service
+    }
+
+    return render(
+        request,
+        'service_request.html',
+        context
+    )
+
+
+# Provider Accept / Reject / Complete Service Request
+@login_required
+@require_POST
+def update_service_request(request, request_id, action):
+
+    if not hasattr(request.user, 'profile') or request.user.profile.role != 'provider':
+        return redirect('home')
+
+    service_request = get_object_or_404(
+        ServiceRequest,
+        id=request_id,
+        provider_service__provider=request.user
+    )
+
+    if action == 'accept':
+
+        if service_request.status != 'pending':
+            messages.error(request, "This request has already been processed.")
+            return redirect('provider_received_requests')
+
+        service_request.status = 'accepted'
+        messages.success(request, "Service request accepted successfully!")
+
+    elif action == 'reject':
+
+        if service_request.status != 'pending':
+            messages.error(request, "This request has already been processed.")
+            return redirect('provider_received_requests')
+
+        service_request.status = 'rejected'
+        messages.success(request, "Service request rejected.")
+
+    elif action == 'complete':
+
+        if service_request.status != 'accepted':
+            messages.error(request, "Only accepted requests can be completed.")
+            return redirect('provider_received_requests')
+
+        service_request.status = 'completed'
+        messages.success(request, "Service marked as completed!")
+
+    else:
+        return redirect('provider_received_requests')
+
+    service_request.save()
+
+    return redirect('provider_received_requests')
+
+
+
+# User My Service Requests
+
+@login_required
+def my_service_requests(request):
+
+    my_requests = ServiceRequest.objects.filter(
+        user=request.user
+    ).select_related(
+        'provider_service',
+        'provider_service__provider'
+    ).order_by('-created_at')
+
+    context = {
+        'my_requests': my_requests
+    }
+
+    return render(
+        request,
+        'my_service_requests.html',
+        context
+    )
+
+
+
+# Community Page
+@login_required
+def community(request):
+
+    if request.method == 'POST':
+
+        title = request.POST.get('title', '').strip()
+        content = request.POST.get('content', '').strip()
+
+        if not title or not content:
+            messages.error(request, "Please fill all fields.")
+
+        else:
+            CommunityPost.objects.create(
+                user=request.user,
+                title=title,
+                content=content
+            )
+
+            messages.success(
+                request,
+                "Your post has been published successfully!"
+            )
+
+            return redirect('community')
+
+    posts = CommunityPost.objects.select_related(
+        'user'
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'community.html',
+        {'posts': posts}
+    )
+
+
+# Edit Community Post
+@login_required
+def edit_community_post(request, post_id):
+
+    post = get_object_or_404(
+        CommunityPost,
+        id=post_id
+    )
+
+    # Only post owner or admin can edit
+    if post.user != request.user and not request.user.is_superuser:
+        messages.error(request, "You are not allowed to edit this post.")
+        return redirect('community')
+
+    if request.method == 'POST':
+
+        title = request.POST.get('title', '').strip()
+        content = request.POST.get('content', '').strip()
+
+        if not title or not content:
+            messages.error(request, "Please fill all fields.")
+
+        else:
+            post.title = title
+            post.content = content
+            post.save()
+
+            messages.success(
+                request,
+                "Community post updated successfully!"
+            )
+
+            if request.user.is_superuser:
+                return redirect('admin_community_management')
+
+            return redirect('community')
+
+    return render(
+        request,
+        'edit_community_post.html',
+        {'post': post}
+    )
+
+
+# Delete Community Post
+@login_required
+@require_POST
+def delete_community_post(request, post_id):
+
+    post = get_object_or_404(
+        CommunityPost,
+        id=post_id
+    )
+
+    # Only post owner or admin can delete
+    if post.user != request.user and not request.user.is_superuser:
+        messages.error(request, "You are not allowed to delete this post.")
+        return redirect('community')
+
+    post.delete()
+
+    messages.success(
+        request,
+        "Community post deleted successfully!"
+    )
+
+    if request.user.is_superuser:
+        return redirect('admin_community_management')
+
+    return redirect('community')
+
+
+# Admin Community Post Management
+@user_passes_test(
+    lambda user: user.is_authenticated and user.is_superuser
+)
+def admin_community_management(request):
+
+    posts = CommunityPost.objects.select_related(
+        'user'
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'admin_community_management.html',
+        {'posts': posts}
+    )

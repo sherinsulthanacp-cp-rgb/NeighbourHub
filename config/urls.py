@@ -86,4 +86,63 @@ path(
     name='provider_dashboard'
 ),
 
+# User Service Request
+path(
+    'service-request/<int:provider_id>/',
+    views.service_request,
+    name='service_request'
+),
+
+# Provider Received Requests
+path(
+    'provider-dashboard/requests/',
+    views.provider_received_requests,
+    name='provider_received_requests'
+),
+
+# Provider Accept / Reject Request
+path(
+    'provider-dashboard/request/<int:request_id>/<str:action>/',
+    views.update_service_request,
+    name='update_service_request'
+),
+
+
+# User My Service Requests
+path(
+    'my-service-requests/',
+    views.my_service_requests,
+    name='my_service_requests'
+),
+
+
+# Community
+path(
+    'community/',
+    views.community,
+    name='community'
+),
+
+
+# Community Edit
+path(
+    'community/edit/<int:post_id>/',
+    views.edit_community_post,
+    name='edit_community_post'
+),
+
+# Community Delete
+path(
+    'community/delete/<int:post_id>/',
+    views.delete_community_post,
+    name='delete_community_post'
+),
+
+# Admin Community Management..
+path(
+    'admin-dashboard/community/',
+    views.admin_community_management,
+    name='admin_community_management'
+),
+
 ]

@@ -3,68 +3,91 @@
 
 {% block title %}Provider Dashboard | NeighbourHub{% endblock %}
 
-{% block content %}
-
+{% block extra_css %}
 <style>
-.provider-dashboard {
-    max-width: 1000px;
-    margin: 45px auto;
-    padding: 20px;
-}
+    .provider-dashboard {
+        max-width: 1100px;
+        margin: 50px auto;
+        padding: 20px;
+    }
 
-.dashboard-heading {
-    margin-bottom: 30px;
-}
+    .dashboard-heading {
+        margin-bottom: 40px;
+    }
 
-.dashboard-heading h2 {
-    color: #222;
-    margin-bottom: 8px;
-}
+    .dashboard-heading h2 {
+        color: #176b58;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
 
-.dashboard-heading p {
-    color: #777;
-}
+    .dashboard-heading p {
+        color: #666;
+        font-size: 16px;
+    }
 
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 22px;
-}
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+    }
 
-.dashboard-card {
-    background: white;
-    padding: 28px;
-    border-radius: 15px;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
-    text-align: center;
-}
+    .dashboard-card {
+        background: #f5f9f7;
+        padding: 35px 25px;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid #e0ebe6;
+        transition: 0.3s;
+    }
 
-.dashboard-card h3 {
-    color: #222;
-    margin-bottom: 10px;
-}
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+    }
 
-.dashboard-card p {
-    color: #777;
-    font-size: 14px;
-    margin-bottom: 20px;
-}
+    .dashboard-card h3 {
+        color: #176b58;
+        font-size: 22px;
+        margin-bottom: 15px;
+    }
 
-.dashboard-btn {
-    display: inline-block;
-    padding: 11px 22px;
-    background: #2563eb;
-    color: white;
-    text-decoration: none;
-    border-radius: 8px;
-    font-weight: 600;
-}
+    .dashboard-card p {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
 
-.dashboard-btn:hover {
-    background: #1d4ed8;
-    color: white;
-}
+    .dashboard-btn {
+        display: inline-block;
+        background: #087e68;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .dashboard-btn:hover {
+        background: #065e50;
+        color: white;
+    }
+
+    @media (max-width: 600px) {
+        .provider-dashboard {
+            margin: 25px auto;
+        }
+
+        .dashboard-heading h2 {
+            font-size: 24px;
+        }
+    }
 </style>
+{% endblock %}
+
+
+{% block content %}
 
 <div class="provider-dashboard">
 
@@ -77,21 +100,40 @@
         </p>
     </div>
 
+
     <div class="dashboard-grid">
 
-        <!-- Add Service -->
+        <!-- Add Service Card -->
         <div class="dashboard-card">
 
             <h3>➕ Add Service</h3>
 
             <p>
-                Add your service details and make them available
-                to NeighbourHub users.
+                Add your service details and make them
+                available to NeighbourHub users.
             </p>
 
             <a href="{% url 'add_provider_service' %}"
                class="dashboard-btn">
                 Add Service
+            </a>
+
+        </div>
+
+
+        <!-- Service Requests Card -->
+        <div class="dashboard-card">
+
+            <h3>📋 Service Requests</h3>
+
+            <p>
+                View and manage service requests
+                received from NeighbourHub users.
+            </p>
+
+            <a href="{% url 'provider_received_requests' %}"
+               class="dashboard-btn">
+                View Requests
             </a>
 
         </div>
