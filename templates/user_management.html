@@ -228,10 +228,10 @@
             User Management
         </a>
 
-        <a href="#">Worker Management</a>
-        <a href="#">Services</a>
-        <a href="#">Service Requests</a>
-        <a href="#">Community</a>
+        <a href="{% url 'provider_management' %}">Worker Management</a>
+       <a href="{% url 'services' %}">Services</a>
+       <a href="{% url 'admin_service_request_management' %}"> Service Requests</a>
+       <a href="{% url 'admin_community_management' %}">Community</a>
         <a href="#">Complaints</a>
 
         <a href="{% url 'home' %}">

@@ -1,0 +1,276 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Received Requests | NeighbourHub{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.requests-container {
+    max-width: 1000px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.requests-heading {
+    margin-bottom: 30px;
+}
+
+.requests-heading h2 {
+    color: #176b58;
+    margin-bottom: 8px;
+}
+
+.requests-heading p {
+    color: #777;
+}
+
+.request-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+}
+
+.request-card {
+    background: #f5f9f7;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e0ebe6;
+}
+
+.request-card h3 {
+    color: #176b58;
+    margin-bottom: 15px;
+}
+
+.request-card p {
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+.request-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff0c2;
+    color: #8a6500;
+}
+
+.accepted {
+    background: #d4edda;
+    color: #155724;
+}
+
+.rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.completed {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.action-buttons form {
+    flex: 1;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.accept-btn {
+    background: #087e68;
+}
+
+.accept-btn:hover {
+    background: #065e50;
+}
+
+.reject-btn {
+    background: #dc3545;
+}
+
+.reject-btn:hover {
+    background: #b02a37;
+}
+
+.complete-btn {
+    background: #2878b9;
+}
+
+.complete-btn:hover {
+    background: #1c5e94;
+}
+
+.empty-message {
+    background: #f5f9f7;
+    padding: 35px;
+    text-align: center;
+    border-radius: 12px;
+    color: #777;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 25px;
+    color: #176b58;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .requests-container {
+        padding: 15px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="requests-container">
+
+    <div class="requests-heading">
+        <h2>Received Service Requests</h2>
+        <p>View and manage requests received from NeighbourHub users.</p>
+    </div>
+
+    {% if received_requests %}
+
+        <div class="request-list">
+
+            {% for item in received_requests %}
+
+                <div class="request-card">
+
+                    <h3>
+                        {{ item.provider_service.get_service_category_display }}
+                    </h3>
+
+                    <p>
+                        <strong>Customer:</strong>
+                        {{ item.user.username }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ item.provider_service.location }}
+                    </p>
+
+                    <p>
+                        <strong>Requirement:</strong><br>
+                        {{ item.request_message }}
+                    </p>
+
+                    <p>
+                        <strong>Request Date:</strong>
+                        {{ item.created_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        <span class="request-status {{ item.status }}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </p>
+
+
+                    {% if item.status == 'pending' %}
+
+                        <div class="action-buttons">
+
+                            <form method="POST"
+                                  action="{% url 'update_service_request' item.id 'accept' %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="action-btn accept-btn">
+                                    Accept
+                                </button>
+
+                            </form>
+
+
+                            <form method="POST"
+                                  action="{% url 'update_service_request' item.id 'reject' %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="action-btn reject-btn">
+                                    Reject
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                    {% elif item.status == 'accepted' %}
+
+                        <div class="action-buttons">
+
+                            <form method="POST"
+                                  action="{% url 'update_service_request' item.id 'complete' %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="action-btn complete-btn">
+                                    Mark as Completed
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>No Requests Yet</h3>
+            <p>You haven't received any service requests.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'provider_dashboard' %}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

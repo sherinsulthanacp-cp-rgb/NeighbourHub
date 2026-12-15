@@ -1,0 +1,171 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Service Requests | NeighbourHub{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.my-requests-container {
+    max-width: 1000px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.my-requests-heading {
+    margin-bottom: 30px;
+}
+
+.my-requests-heading h2 {
+    color: #176b58;
+    margin-bottom: 8px;
+}
+
+.my-requests-heading p {
+    color: #777;
+}
+
+.my-request-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+}
+
+.my-request-card {
+    background: #f5f9f7;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e0ebe6;
+}
+
+.my-request-card h3 {
+    color: #176b58;
+    margin-bottom: 15px;
+}
+
+.my-request-card p {
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff0c2;
+    color: #8a6500;
+}
+
+.accepted {
+    background: #d4edda;
+    color: #155724;
+}
+
+.rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.completed {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.empty-message {
+    background: #f5f9f7;
+    padding: 35px;
+    text-align: center;
+    border-radius: 12px;
+    color: #777;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 25px;
+    color: #176b58;
+    text-decoration: none;
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="my-requests-container">
+
+    <div class="my-requests-heading">
+        <h2>My Service Requests</h2>
+        <p>Track the status of your submitted service requests.</p>
+    </div>
+
+
+    {% if my_requests %}
+
+        <div class="my-request-list">
+
+            {% for item in my_requests %}
+
+                <div class="my-request-card">
+
+                    <h3>
+                        {{ item.provider_service.get_service_category_display }}
+                    </h3>
+
+                    <p>
+                        <strong>Provider:</strong>
+                        {{ item.provider_service.provider.get_full_name|default:item.provider_service.provider.username }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ item.provider_service.location }}
+                    </p>
+
+                    <p>
+                        <strong>My Requirement:</strong><br>
+                        {{ item.request_message }}
+                    </p>
+
+                    <p>
+                        <strong>Request Date:</strong>
+                        {{ item.created_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        <span class="status-badge {{ item.status }}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>No Service Requests Yet</h3>
+            <p>You haven't submitted any service requests.</p>
+        </div>
+
+    {% endif %}
+
+
+    <a href="{% url 'home' %}" class="back-btn">
+        ← Back to Home
+    </a>
+
+</div>
+
+{% endblock %}

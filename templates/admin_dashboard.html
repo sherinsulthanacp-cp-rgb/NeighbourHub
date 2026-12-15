@@ -197,6 +197,7 @@
 
         <div class="action-buttons">
 
+            <!-- User Management -->
             <a
                 href="{% url 'user_management' %}"
                 class="dashboard-btn"
@@ -204,11 +205,39 @@
                 User Management
             </a>
 
+            <!-- Provider Management -->
             <a
                 href="{% url 'provider_management' %}"
                 class="dashboard-btn provider-btn"
             >
                 View Providers
+            </a>
+
+            <!-- Community Management -->
+            <a
+                href="{% url 'admin_community_management' %}"
+                class="dashboard-btn"
+                style="background:#087f5b;"
+            >
+                Community Management
+            </a>
+
+            <!-- Help Request Management -->
+            <a
+                href="{% url 'admin_help_request_management' %}"
+                class="dashboard-btn"
+                style="background:#7c3aed;"
+            >
+                Help Requests
+            </a>
+
+            <!-- Community Complaint Management -->
+            <a
+                href="{% url 'admin_complaint_management' %}"
+                class="dashboard-btn"
+                style="background:#dc3545;"
+            >
+                Community Complaints
             </a>
 
         </div>

@@ -1,0 +1,176 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Service Request Management | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-request-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.admin-request-container h2 {
+    color: #087f5b;
+    margin-bottom: 10px;
+}
+
+.request-count {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.request-table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+}
+
+.request-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+.request-table th,
+.request-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.request-table th {
+    background: #f8fafc;
+    color: #444;
+}
+
+.request-table td {
+    color: #555;
+    font-size: 14px;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.accepted {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.empty-message {
+    text-align: center !important;
+    padding: 30px !important;
+    color: #888 !important;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 25px;
+    color: #087f5b;
+    text-decoration: none;
+}
+
+.back-btn:hover {
+    text-decoration: underline;
+}
+</style>
+
+<div class="admin-request-container">
+
+    <h2>Service Request Management</h2>
+
+    <p class="request-count">
+        Total Requests: {{ requests|length }}
+    </p>
+
+    <div class="request-table-wrapper">
+
+        <table class="request-table">
+
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Provider</th>
+                    <th>Service</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in requests %}
+
+                <tr>
+
+                    <td>{{ item.user.username }}</td>
+
+                    <td>
+                        {{ item.provider_service.provider.username }}
+                    </td>
+
+                    <td>
+                        {{ item.provider_service.get_service_category_display }}
+                    </td>
+
+                    <td>{{ item.request_message|default:"-" }}</td>
+
+                    <td>
+                        {{ item.created_at|date:"d M Y" }}
+                    </td>
+
+                    <td>
+                        <span class="status {{ item.status }}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty-message">
+                        No service requests found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

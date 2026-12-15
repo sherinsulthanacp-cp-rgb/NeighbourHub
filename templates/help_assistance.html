@@ -1,0 +1,234 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Help & Assistance | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.help-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.help-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.help-header h2 {
+    color: #087f5b;
+    margin-bottom: 10px;
+}
+
+.help-header p {
+    color: #666;
+}
+
+.help-form {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 28px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+}
+
+.help-form h3 {
+    color: #087f5b;
+    margin-bottom: 20px;
+}
+
+.help-form label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: 600;
+    color: #444;
+}
+
+.help-form input,
+.help-form select,
+.help-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.help-form textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.help-submit {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #087f5b;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.help-submit:hover {
+    background: #066b4d;
+}
+
+.help-list {
+    margin-top: 45px;
+}
+
+.help-list h3 {
+    color: #087f5b;
+    margin-bottom: 20px;
+}
+
+.help-card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.help-card h4 {
+    color: #087f5b;
+    margin-bottom: 10px;
+}
+
+.help-card p {
+    color: #555;
+    margin: 8px 0;
+}
+
+.help-category {
+    display: inline-block;
+    background: #e6f4ef;
+    color: #087f5b;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.help-status {
+    color: #856404;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.empty-help {
+    text-align: center;
+    color: #888;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+}
+</style>
+
+<div class="help-container">
+
+    <div class="help-header">
+        <h2>Help & Assistance</h2>
+        <p>Neighbours helping neighbours. Ask for help and support your community.</p>
+    </div>
+    <div style="text-align: center; margin-bottom: 25px;">
+    <a href="{% url 'my_help_requests' %}"
+       style="display: inline-block;
+              background: #087f5b;
+              color: white;
+              padding: 11px 22px;
+              border-radius: 7px;
+              text-decoration: none;">
+        My Help Requests
+    </a>
+</div>
+
+    <form method="POST" class="help-form">
+
+        {% csrf_token %}
+
+        <h3>Request Assistance</h3>
+
+        <label>Help Title</label>
+        <input type="text" name="title" maxlength="200"
+               placeholder="What help do you need?" required>
+
+        <label>Category</label>
+        <select name="category" required>
+            <option value="">Select Category</option>
+
+            {% for value, label in category_choices %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+
+        </select>
+
+        <label>Description</label>
+        <textarea name="description"
+                  placeholder="Explain what kind of help you need..."
+                  required></textarea>
+
+        <label>Location</label>
+        <input type="text" name="location"
+               placeholder="Enter your locality"
+               required>
+
+        <label>Contact Number</label>
+        <input type="tel" name="contact_number"
+               maxlength="15"
+               placeholder="Enter contact number"
+               required>
+
+        <button type="submit" class="help-submit">
+            Submit Help Request
+        </button>
+
+    </form>
+
+    <div class="help-list">
+
+        <h3>Community Help Requests</h3>
+
+        {% for item in help_requests %}
+
+        <div class="help-card">
+
+            <h4>{{ item.title }}</h4>
+
+            <span class="help-category">
+                {{ item.get_category_display }}
+            </span>
+
+            <p>{{ item.description }}</p>
+
+            <p><strong>Location:</strong> {{ item.location }}</p>
+
+            <p><strong>Posted by:</strong> {{ item.user.username }}</p>
+
+            <p><strong>Date:</strong> {{ item.created_at|date:"d M Y" }}</p>
+
+            <p class="help-status">
+                Status: {{ item.get_status_display }}
+            </p>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-help">
+            No help requests available yet.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,173 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Help Requests | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.my-help-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.my-help-container h2 {
+    color: #087f5b;
+    margin-bottom: 25px;
+}
+
+.help-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    border-left: 5px solid #087f5b;
+}
+
+.help-card h3 {
+    color: #087f5b;
+    margin-bottom: 12px;
+}
+
+.help-card p {
+    margin: 8px 0;
+    color: #444;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+    background: #eee;
+}
+
+.status.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status.accepted {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status.rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.status.completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status.cancelled {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.cancel-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.cancel-btn:hover {
+    background: #b02a37;
+}
+
+.no-requests {
+    background: #f8f9fa;
+    padding: 25px;
+    text-align: center;
+    border-radius: 10px;
+}
+</style>
+
+<div class="my-help-container">
+
+    <h2>My Help Requests</h2>
+
+    {% if help_requests %}
+
+        {% for help_request in help_requests %}
+
+            <div class="help-card">
+
+                <h3>{{ help_request.title }}</h3>
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ help_request.get_category_display }}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    {{ help_request.description }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ help_request.location }}
+                </p>
+
+                <p>
+                    <strong>Submitted:</strong>
+                    {{ help_request.created_at|date:"d M Y, h:i A" }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+<span class="status {{ help_request.status }}">
+    {{ help_request.get_status_display }}
+</span>
+
+<p>
+    <strong>Debug Status:</strong>
+    {{ help_request.status }}
+</p>
+                </p>
+
+                {% if help_request.status == 'pending' %}
+
+                    <form method="POST"
+                          action="{% url 'cancel_help_request' help_request.id %}"
+                          onsubmit="return confirm('Are you sure you want to cancel this request?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="cancel-btn">
+                            Cancel Request
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="no-requests">
+            <p>You haven't submitted any help requests yet.</p>
+
+            <a href="{% url 'help_assistance' %}">
+                Create Help Request
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

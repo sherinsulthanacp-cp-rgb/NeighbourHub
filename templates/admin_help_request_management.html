@@ -1,0 +1,207 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Help Request Management | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-help-container {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.admin-help-container h2 {
+    color: #087f5b;
+    margin-bottom: 25px;
+}
+
+.help-admin-card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    border-left: 5px solid #087f5b;
+}
+
+.help-admin-card h3 {
+    color: #087f5b;
+    margin-bottom: 12px;
+}
+
+.help-admin-card p {
+    margin: 9px 0;
+    color: #444;
+    line-height: 1.5;
+}
+
+.help-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fff3cd;
+    color: #856404;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.action-btn {
+    border: none;
+    padding: 10px 18px;
+    border-radius: 7px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.accept-btn {
+    background: #087f5b;
+}
+
+.reject-btn {
+    background: #dc3545;
+}
+
+.complete-btn {
+    background: #2563eb;
+}
+
+.action-btn:hover {
+    opacity: 0.85;
+}
+
+.empty-help {
+    background: white;
+    padding: 30px;
+    text-align: center;
+    border-radius: 10px;
+    color: #777;
+}
+</style>
+
+<div class="admin-help-container">
+
+    <h2>Help Request Management</h2>
+
+    <p style="margin-bottom:20px;color:#666;">
+        View and manage all community help requests.
+    </p>
+
+    {% for help in help_requests %}
+
+    <div class="help-admin-card">
+
+        <h3>{{ help.title }}</h3>
+
+        <p>
+            <strong>Requested By:</strong>
+            {{ help.user.username }}
+        </p>
+
+        <p>
+            <strong>Category:</strong>
+            {{ help.get_category_display }}
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            {{ help.description }}
+        </p>
+
+        <p>
+            <strong>Location:</strong>
+            {{ help.location }}
+        </p>
+
+        <p>
+            <strong>Contact:</strong>
+            {{ help.contact_number }}
+        </p>
+
+        <p>
+            <strong>Submitted:</strong>
+            {{ help.created_at|date:"d M Y, h:i A" }}
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            <span class="help-status">
+                {{ help.get_status_display }}
+            </span>
+        </p>
+
+        <div class="action-buttons">
+
+            {% if help.status == 'pending' %}
+
+                <form method="POST"
+                      action="{% url 'update_help_request' help.id 'accept' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn accept-btn">
+                        Accept
+                    </button>
+                </form>
+
+                <form method="POST"
+                      action="{% url 'update_help_request' help.id 'reject' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn reject-btn">
+                        Reject
+                    </button>
+                </form>
+
+            {% elif help.status == 'accepted' %}
+
+                <form method="POST"
+                      action="{% url 'update_help_request' help.id 'complete' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn complete-btn">
+                        Mark as Completed
+                    </button>
+                </form>
+
+            {% elif help.status == 'rejected' %}
+
+                <p style="color:#dc3545;font-weight:bold;">
+                    This request has been rejected.
+                </p>
+
+            {% elif help.status == 'completed' %}
+
+                <p style="color:#087f5b;font-weight:bold;">
+                    This request is completed.
+                </p>
+
+            {% elif help.status == 'cancelled' %}
+
+                <p style="color:#777;font-weight:bold;">
+                    This request was cancelled.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="empty-help">
+        <h3>No Help Requests Found</h3>
+        <p>There are currently no help requests.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
