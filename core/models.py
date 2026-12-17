@@ -26,13 +26,9 @@ class ProviderService(models.Model):
     )
 
     phone_number = models.CharField(max_length=15)
-
     location = models.CharField(max_length=200)
-
     description = models.TextField(blank=True)
-
     is_available = models.BooleanField(default=True)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -70,7 +66,6 @@ class ServiceRequest(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -87,18 +82,12 @@ class CommunityPost(models.Model):
     )
 
     title = models.CharField(max_length=200)
-
     content = models.TextField()
-
     created_at = models.DateTimeField(auto_now_add=True)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.title
-
-
-
 
 
 # Help & Assistance Request
@@ -114,12 +103,13 @@ class HelpRequest(models.Model):
     ]
 
     STATUS_CHOICES = [
-    ('pending', 'Pending'),
-    ('accepted', 'Accepted'),
-    ('rejected', 'Rejected'),
-    ('completed', 'Completed'),
-    ('cancelled', 'Cancelled'),
+        ('pending', 'Pending'),
+        ('accepted', 'Accepted'),
+        ('rejected', 'Rejected'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
     ]
+
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -134,9 +124,7 @@ class HelpRequest(models.Model):
     )
 
     description = models.TextField()
-
     location = models.CharField(max_length=200)
-
     contact_number = models.CharField(max_length=15)
 
     status = models.CharField(
@@ -146,7 +134,6 @@ class HelpRequest(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -195,7 +182,6 @@ class Complaint(models.Model):
     admin_response = models.TextField(blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

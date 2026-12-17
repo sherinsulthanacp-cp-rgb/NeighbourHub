@@ -7,7 +7,15 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
-from .models import ProviderService, ServiceRequest, CommunityPost, HelpRequest,Complaint
+from .models import (
+    ProviderService,
+    ServiceRequest,
+    CommunityPost,
+    HelpRequest,
+    Complaint
+)
+
+
 # Home Page
 def home(request):
     return render(request, 'home.html')
@@ -124,10 +132,7 @@ def user_management(request):
             profile.role = new_role
             profile.save()
 
-            messages.success(
-                request,
-                "User role updated successfully!"
-            )
+            messages.success(request, "User role updated successfully!")
 
         return redirect('user_management')
 
@@ -269,20 +274,13 @@ def edit_provider(request, user_id):
         if not username:
             messages.error(request, "Username is required.")
 
-        elif User.objects.filter(
-            username=username
-        ).exclude(id=provider.id).exists():
-
+        elif User.objects.filter(username=username).exclude(id=provider.id).exists():
             messages.error(request, "Username already exists.")
 
-        elif email and User.objects.filter(
-            email=email
-        ).exclude(id=provider.id).exists():
-
+        elif email and User.objects.filter(email=email).exclude(id=provider.id).exists():
             messages.error(request, "Email already exists.")
 
         else:
-
             provider.username = username
             provider.first_name = first_name
             provider.last_name = last_name
@@ -291,11 +289,7 @@ def edit_provider(request, user_id):
 
             provider.save()
 
-            messages.success(
-                request,
-                "Provider details updated successfully!"
-            )
-
+            messages.success(request, "Provider details updated successfully!")
             return redirect('provider_management')
 
     context = {
@@ -324,6 +318,9 @@ def add_provider_service(request):
         if not service_category or not phone_number or not location:
             messages.error(request, "Please fill all required fields.")
 
+        elif service_category not in dict(ProviderService.SERVICE_CHOICES):
+            messages.error(request, "Invalid service category.")
+
         else:
             ProviderService.objects.create(
                 provider=request.user,
@@ -334,22 +331,14 @@ def add_provider_service(request):
                 is_available=is_available
             )
 
-            messages.success(
-                request,
-                "Your service has been added successfully!"
-            )
-
+            messages.success(request, "Your service has been added successfully!")
             return redirect('add_provider_service')
 
     context = {
         'service_choices': ProviderService.SERVICE_CHOICES,
     }
 
-    return render(
-        request,
-        'add_provider_service.html',
-        context
-    )
+    return render(request, 'add_provider_service.html', context)
 
 
 # Provider Dashboard
@@ -380,11 +369,7 @@ def provider_received_requests(request):
         'received_requests': received_requests
     }
 
-    return render(
-        request,
-        'provider_received_requests.html',
-        context
-    )
+    return render(request, 'provider_received_requests.html', context)
 
 
 # User Service Request
@@ -398,26 +383,15 @@ def service_request(request, provider_id):
     )
 
     if provider_service.provider == request.user:
-        messages.error(
-            request,
-            "You cannot request your own service."
-        )
-        return redirect(
-            'service_detail',
-            service_slug=provider_service.service_category
-        )
+        messages.error(request, "You cannot request your own service.")
+        return redirect('service_detail', service_slug=provider_service.service_category)
 
     if request.method == 'POST':
 
-        request_message = request.POST.get(
-            'request_message', ''
-        ).strip()
+        request_message = request.POST.get('request_message', '').strip()
 
         if not request_message:
-            messages.error(
-                request,
-                "Please enter your service requirements."
-            )
+            messages.error(request, "Please enter your service requirements.")
 
         else:
             ServiceRequest.objects.create(
@@ -426,25 +400,14 @@ def service_request(request, provider_id):
                 request_message=request_message
             )
 
-            messages.success(
-                request,
-                "Your service request has been submitted successfully!"
-            )
-
-            return redirect(
-                'service_detail',
-                service_slug=provider_service.service_category
-            )
+            messages.success(request, "Your service request has been submitted successfully!")
+            return redirect('service_detail', service_slug=provider_service.service_category)
 
     context = {
         'provider_service': provider_service
     }
 
-    return render(
-        request,
-        'service_request.html',
-        context
-    )
+    return render(request, 'service_request.html', context)
 
 
 # Provider Accept / Reject / Complete Service Request
@@ -492,13 +455,10 @@ def update_service_request(request, request_id, action):
         return redirect('provider_received_requests')
 
     service_request.save()
-
     return redirect('provider_received_requests')
 
 
-
 # User My Service Requests
-
 @login_required
 def my_service_requests(request):
 
@@ -513,12 +473,7 @@ def my_service_requests(request):
         'my_requests': my_requests
     }
 
-    return render(
-        request,
-        'my_service_requests.html',
-        context
-    )
-
+    return render(request, 'my_service_requests.html', context)
 
 
 # Community Page
@@ -540,34 +495,20 @@ def community(request):
                 content=content
             )
 
-            messages.success(
-                request,
-                "Your post has been published successfully!"
-            )
-
+            messages.success(request, "Your post has been published successfully!")
             return redirect('community')
 
-    posts = CommunityPost.objects.select_related(
-        'user'
-    ).order_by('-created_at')
+    posts = CommunityPost.objects.select_related('user').order_by('-created_at')
 
-    return render(
-        request,
-        'community.html',
-        {'posts': posts}
-    )
+    return render(request, 'community.html', {'posts': posts})
 
 
 # Edit Community Post
 @login_required
 def edit_community_post(request, post_id):
 
-    post = get_object_or_404(
-        CommunityPost,
-        id=post_id
-    )
+    post = get_object_or_404(CommunityPost, id=post_id)
 
-    # Only post owner or admin can edit
     if post.user != request.user and not request.user.is_superuser:
         messages.error(request, "You are not allowed to edit this post.")
         return redirect('community')
@@ -585,21 +526,14 @@ def edit_community_post(request, post_id):
             post.content = content
             post.save()
 
-            messages.success(
-                request,
-                "Community post updated successfully!"
-            )
+            messages.success(request, "Community post updated successfully!")
 
             if request.user.is_superuser:
                 return redirect('admin_community_management')
 
             return redirect('community')
 
-    return render(
-        request,
-        'edit_community_post.html',
-        {'post': post}
-    )
+    return render(request, 'edit_community_post.html', {'post': post})
 
 
 # Delete Community Post
@@ -607,22 +541,15 @@ def edit_community_post(request, post_id):
 @require_POST
 def delete_community_post(request, post_id):
 
-    post = get_object_or_404(
-        CommunityPost,
-        id=post_id
-    )
+    post = get_object_or_404(CommunityPost, id=post_id)
 
-    # Only post owner or admin can delete
     if post.user != request.user and not request.user.is_superuser:
         messages.error(request, "You are not allowed to delete this post.")
         return redirect('community')
 
     post.delete()
 
-    messages.success(
-        request,
-        "Community post deleted successfully!"
-    )
+    messages.success(request, "Community post deleted successfully!")
 
     if request.user.is_superuser:
         return redirect('admin_community_management')
@@ -631,14 +558,10 @@ def delete_community_post(request, post_id):
 
 
 # Admin Community Post Management
-@user_passes_test(
-    lambda user: user.is_authenticated and user.is_superuser
-)
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 def admin_community_management(request):
 
-    posts = CommunityPost.objects.select_related(
-        'user'
-    ).order_by('-created_at')
+    posts = CommunityPost.objects.select_related('user').order_by('-created_at')
 
     return render(
         request,
@@ -648,19 +571,17 @@ def admin_community_management(request):
 
 
 # Admin Service Request Management
-@user_passes_test(
-    lambda user: user.is_authenticated and user.is_superuser
-)
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 def admin_service_request_management(request):
 
-    requests = ServiceRequest.objects.select_related(
+    service_requests = ServiceRequest.objects.select_related(
         'user',
         'provider_service',
         'provider_service__provider'
     ).order_by('-created_at')
 
     context = {
-        'requests': requests
+        'requests': service_requests
     }
 
     return render(
@@ -682,10 +603,7 @@ def help_assistance(request):
         location = request.POST.get('location', '').strip()
         contact_number = request.POST.get('contact_number', '').strip()
 
-        if not all([
-            title, category, description,
-            location, contact_number
-        ]):
+        if not all([title, category, description, location, contact_number]):
             messages.error(request, "Please fill all required fields.")
 
         elif category not in dict(HelpRequest.CATEGORY_CHOICES):
@@ -701,16 +619,10 @@ def help_assistance(request):
                 contact_number=contact_number
             )
 
-            messages.success(
-                request,
-                "Your help request has been submitted successfully!"
-            )
-
+            messages.success(request, "Your help request has been submitted successfully!")
             return redirect('help_assistance')
 
-    help_requests = HelpRequest.objects.select_related(
-        'user'
-    ).exclude(
+    help_requests = HelpRequest.objects.select_related('user').exclude(
         status='cancelled'
     ).order_by('-created_at')
 
@@ -719,11 +631,7 @@ def help_assistance(request):
         'category_choices': HelpRequest.CATEGORY_CHOICES,
     }
 
-    return render(
-        request,
-        'help_assistance.html',
-        context
-    )
+    return render(request, 'help_assistance.html', context)
 
 
 # My Help Requests
@@ -740,6 +648,7 @@ def my_help_requests(request):
         {'help_requests': help_requests}
     )
 
+
 # Cancel My Help Request
 @login_required
 @require_POST
@@ -755,27 +664,18 @@ def cancel_help_request(request, request_id):
         help_request.status = 'cancelled'
         help_request.save()
 
-        messages.success(
-            request,
-            "Your help request has been cancelled successfully!"
-        )
+        messages.success(request, "Your help request has been cancelled successfully!")
     else:
-        messages.error(
-            request,
-            "Only pending requests can be cancelled."
-        )
+        messages.error(request, "Only pending requests can be cancelled.")
 
     return redirect('my_help_requests')
 
+
 # Admin Help Request Management
-@user_passes_test(
-    lambda user: user.is_authenticated and user.is_superuser
-)
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 def admin_help_request_management(request):
 
-    help_requests = HelpRequest.objects.select_related(
-        'user'
-    ).order_by('-created_at')
+    help_requests = HelpRequest.objects.select_related('user').order_by('-created_at')
 
     context = {
         'help_requests': help_requests,
@@ -789,16 +689,11 @@ def admin_help_request_management(request):
 
 
 # Admin Update Help Request Status
-@user_passes_test(
-    lambda user: user.is_authenticated and user.is_superuser
-)
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 @require_POST
 def update_help_request(request, request_id, action):
 
-    help_request = get_object_or_404(
-        HelpRequest,
-        id=request_id
-    )
+    help_request = get_object_or_404(HelpRequest, id=request_id)
 
     if action == 'accept':
 
@@ -832,20 +727,14 @@ def update_help_request(request, request_id, action):
         return redirect('admin_help_request_management')
 
     help_request.save()
-
     return redirect('admin_help_request_management')
 
 
-
 # Admin Complaint Management
-@user_passes_test(
-    lambda user: user.is_authenticated and user.is_superuser
-)
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 def admin_complaint_management(request):
 
-    complaints = Complaint.objects.select_related(
-        'user'
-    ).order_by('-created_at')
+    complaints = Complaint.objects.select_related('user').order_by('-created_at')
 
     context = {
         'complaints': complaints,

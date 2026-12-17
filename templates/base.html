@@ -146,13 +146,15 @@
 
                 <a href="{% url 'my_service_requests' %}">My Requests</a>
 
-<a href="{% url 'help_assistance' %}">
-    Help & Assistance
-</a>
+                <!-- HELP & ASSISTANCE -->
+                <a href="{% url 'help_assistance' %}">
+                    Help & Assistance
+                </a>
 
-<a href="{% url 'my_help_requests' %}">
-    My Help Requests
-</a>
+                <a href="{% url 'my_help_requests' %}">
+                    My Help Requests
+                </a>
+
                 <!-- Provider Dashboard -->
                 {% if user.profile.role == 'provider' %}
                     <a href="{% url 'provider_dashboard' %}">
