@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}My Notifications | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.notification-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.notification-container h2 {
+    color: #087f5b;
+    margin-bottom: 25px;
+}
+
+.notification-card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    border-left: 5px solid #087f5b;
+}
+
+.notification-card.unread {
+    background: #eaf7f1;
+}
+
+.notification-card h3 {
+    margin-bottom: 8px;
+    color: #222;
+}
+
+.notification-card p {
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.notification-card small {
+    color: #888;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 35px;
+    background: white;
+    border-radius: 10px;
+    color: #777;
+}
+</style>
+
+<div class="notification-container">
+
+    <h2>My Notifications 🔔</h2>
+
+    {% for notification in notifications %}
+
+    <div class="notification-card {% if not notification.is_read %}unread{% endif %}">
+
+        <h3>{{ notification.title }}</h3>
+
+        <p>{{ notification.message }}</p>
+
+        <small>
+            {{ notification.get_notification_type_display }}
+            |
+            {{ notification.created_at|date:"d M Y, h:i A" }}
+        </small>
+
+        {% if not notification.is_read %}
+
+    <span> • Unread</span>
+
+    <form method="POST" action="{% url 'mark_notification_read' notification.id %}">
+        {% csrf_token %}
+        <button type="submit" style="
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+">
+    ✓ Mark as Read
+</button>
+    </form>
+
+{% else %}
+
+    <span> • Read</span>
+
+{% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <div class="empty-message">
+        <h3>No Notifications Yet 🔔</h3>
+        <p>You're all caught up!</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

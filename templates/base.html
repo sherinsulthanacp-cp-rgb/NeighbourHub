@@ -155,6 +155,20 @@
                     My Help Requests
                 </a>
 
+                <!-- COMPLAINTS -->
+<a href="{% url 'submit_complaint' %}">
+    Complaints
+</a>
+
+<a href="{% url 'my_complaints' %}">
+    My Complaints
+</a>
+<a href="{% url 'my_notifications' %}">
+    Notifications 🔔
+    {% if unread_notification_count %}
+        ({{ unread_notification_count }})
+    {% endif %}
+</a>
                 <!-- Provider Dashboard -->
                 {% if user.profile.role == 'provider' %}
                     <a href="{% url 'provider_dashboard' %}">

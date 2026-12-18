@@ -1,129 +1,210 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Complaint Management | NeighbourHub{% endblock %}
+{% block title %}Admin Complaint Management | NeighbourHub{% endblock %}
 
 {% block content %}
 
 <style>
-.complaint-container {
+.complaints-container {
     max-width: 1100px;
     margin: 40px auto;
-    padding: 20px;
+    padding: 25px;
 }
 
-.complaint-container h2 {
-    color: #087f5b;
-    margin-bottom: 25px;
+.complaints-container h2 {
+    text-align: center;
+    color: #198754;
+    margin-bottom: 30px;
 }
 
 .complaint-card {
     background: white;
     padding: 25px;
-    margin-bottom: 20px;
-    border-radius: 12px;
+    margin-bottom: 22px;
+    border-radius: 10px;
     box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    border-left: 5px solid #dc3545;
 }
 
 .complaint-card h3 {
-    color: #087f5b;
+    color: #333;
+    margin-bottom: 15px;
 }
 
 .complaint-card p {
-    margin: 10px 0;
-    color: #444;
+    margin: 9px 0;
+    color: #555;
 }
 
-.complaint-status {
+.complaint-form label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: 600;
+}
+
+.complaint-form select,
+.complaint-form textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.complaint-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.update-btn {
+    margin-top: 15px;
+    padding: 11px 22px;
+    background: #198754;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.update-btn:hover {
+    background: #146c43;
+}
+
+.status {
     display: inline-block;
-    padding: 6px 14px;
+    padding: 5px 12px;
     border-radius: 20px;
-    font-weight: bold;
+    font-size: 13px;
+    font-weight: 600;
+    background: #eee;
+}
+
+.status-pending {
     background: #fff3cd;
     color: #856404;
 }
 
-.complaint-status.reviewing {
-    background: #d1ecf1;
-    color: #0c5460;
+.status-reviewing {
+    background: #cfe2ff;
+    color: #084298;
 }
 
-.complaint-status.resolved {
-    background: #d4edda;
-    color: #155724;
+.status-resolved {
+    background: #d1e7dd;
+    color: #0f5132;
 }
 
-.complaint-status.rejected {
+.status-rejected {
     background: #f8d7da;
-    color: #721c24;
+    color: #842029;
 }
 
-.no-complaints {
-    background: #f8f9fa;
-    padding: 25px;
+.empty-message {
     text-align: center;
+    padding: 35px;
+    background: white;
     border-radius: 10px;
+    color: #777;
+}
+
+@media(max-width:600px) {
+    .complaints-container {
+        padding: 15px;
+    }
 }
 </style>
 
-<div class="complaint-container">
+<div class="complaints-container">
 
-    <h2>Community Complaint Management</h2>
+    <h2>Community Complaints Management</h2>
 
-    {% if complaints %}
+    {% for complaint in complaints %}
 
-        {% for complaint in complaints %}
+        <div class="complaint-card">
 
-            <div class="complaint-card">
+            <h3>{{ complaint.title }}</h3>
 
-                <h3>{{ complaint.title }}</h3>
+            <p>
+                <strong>User:</strong>
+                {{ complaint.user.username }}
+            </p>
 
-                <p>
-                    <strong>Submitted By:</strong>
-                    {{ complaint.user.username }}
-                </p>
+            <p>
+                <strong>Category:</strong>
+                {{ complaint.get_category_display }}
+            </p>
 
-                <p>
-                    <strong>Category:</strong>
-                    {{ complaint.get_category_display }}
-                </p>
+            <p>
+                <strong>Description:</strong>
+                {{ complaint.description }}
+            </p>
 
-                <p>
-                    <strong>Description:</strong>
-                    {{ complaint.description }}
-                </p>
+            <p>
+                <strong>Submitted:</strong>
+                {{ complaint.created_at|date:"d M Y, h:i A" }}
+            </p>
 
-                <p>
-                    <strong>Submitted Date:</strong>
-                    {{ complaint.created_at|date:"d M Y, h:i A" }}
-                </p>
+            <p>
+                <strong>Current Status:</strong>
 
-                <p>
-                    <strong>Status:</strong>
-                    <span class="complaint-status {{ complaint.status }}">
-                        {{ complaint.get_status_display }}
-                    </span>
-                </p>
+                <span class="status status-{{ complaint.status }}">
+                    {{ complaint.get_status_display }}
+                </span>
+            </p>
 
-                {% if complaint.admin_response %}
-                    <p>
-                        <strong>Admin Response:</strong>
-                        {{ complaint.admin_response }}
-                    </p>
-                {% endif %}
+            <form method="POST"
+                  action="{% url 'update_complaint' complaint.id %}"
+                  class="complaint-form">
 
-            </div>
+                {% csrf_token %}
 
-        {% endfor %}
+                <label>Update Status</label>
 
-    {% else %}
+                <select name="status" required>
 
-        <div class="no-complaints">
-            <p>No complaints submitted yet.</p>
+                    <option value="pending"
+                        {% if complaint.status == 'pending' %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                    <option value="reviewing"
+                        {% if complaint.status == 'reviewing' %}selected{% endif %}>
+                        Under Review
+                    </option>
+
+                    <option value="resolved"
+                        {% if complaint.status == 'resolved' %}selected{% endif %}>
+                        Resolved
+                    </option>
+
+                    <option value="rejected"
+                        {% if complaint.status == 'rejected' %}selected{% endif %}>
+                        Rejected
+                    </option>
+
+                </select>
+
+                <label>Admin Response</label>
+
+                <textarea name="admin_response"
+                          placeholder="Enter response to the user...">{{ complaint.admin_response }}</textarea>
+
+                <button type="submit" class="update-btn">
+                    Update Complaint
+                </button>
+
+            </form>
+
         </div>
 
-    {% endif %}
+    {% empty %}
+
+        <div class="empty-message">
+            <h3>No Complaints Found</h3>
+            <p>There are no complaints submitted yet.</p>
+        </div>
+
+    {% endfor %}
 
 </div>
 

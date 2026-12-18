@@ -89,4 +89,39 @@ urlpatterns = [
     # Admin Complaint Management
     path('admin-complaints/', views.admin_complaint_management, name='admin_complaint_management'),
 
+
+path(
+    'update-complaint/<int:complaint_id>/',
+    views.update_complaint,
+    name='update_complaint'
+),
+
+    path(
+    'submit-complaint/',
+    views.submit_complaint,
+    name='submit_complaint'
+),
+
+path(
+    'my-complaints/',
+    views.my_complaints,
+    name='my_complaints'
+),
+
+# Notifications
+path(
+    'notifications/',
+    views.my_notifications,
+    name='my_notifications'
+),
+
+# Mark Notification as Read
+path(
+    'notifications/mark-read/<int:notification_id>/',
+    views.mark_notification_read,
+    name='mark_notification_read'
+),
+
+# About Page
+path('about/', views.about, name='about'),
 ]

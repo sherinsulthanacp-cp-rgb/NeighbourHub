@@ -1,0 +1,146 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Complaints | NeighbourHub{% endblock %}
+
+{% block content %}
+
+<style>
+.my-complaints-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.my-complaints-container h2 {
+    text-align: center;
+    color: #198754;
+    margin-bottom: 30px;
+}
+
+.complaint-card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.complaint-card h3 {
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.complaint-card p {
+    margin: 8px 0;
+    color: #555;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #eee;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-reviewing {
+    background: #cfe2ff;
+    color: #084298;
+}
+
+.status-resolved {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-rejected {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.admin-response {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f1f8f4;
+    border-left: 4px solid #198754;
+    border-radius: 5px;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 35px;
+    color: #777;
+    background: white;
+    border-radius: 10px;
+}
+
+@media(max-width:600px) {
+    .my-complaints-container {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="my-complaints-container">
+
+    <h2>My Complaints</h2>
+
+    {% for complaint in complaints %}
+
+        <div class="complaint-card">
+
+            <h3>{{ complaint.title }}</h3>
+
+            <p>
+                <strong>Category:</strong>
+                {{ complaint.get_category_display }}
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                {{ complaint.description }}
+            </p>
+
+            <p>
+                <strong>Submitted Date:</strong>
+                {{ complaint.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                <span class="status status-{{ complaint.status }}">
+                    {{ complaint.get_status_display }}
+                </span>
+            </p>
+
+            {% if complaint.admin_response %}
+                <div class="admin-response">
+                    <strong>Admin Response</strong>
+                    <p>{{ complaint.admin_response }}</p>
+                </div>
+            {% else %}
+                <p><em>Waiting for admin response.</em></p>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-message">
+            <h3>No Complaints Found</h3>
+            <p>You haven't submitted any complaints yet.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -186,3 +186,38 @@ class Complaint(models.Model):
 
     def __str__(self):
         return self.title
+
+
+# Notification System
+class Notification(models.Model):
+
+    NOTIFICATION_TYPES = [
+        ('service', 'Service Request'),
+        ('help', 'Help Request'),
+        ('complaint', 'Complaint'),
+        ('community', 'Community'),
+        ('general', 'General'),
+    ]
+
+    recipient = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='notifications'
+    )
+
+    title = models.CharField(max_length=200)
+
+    message = models.TextField()
+
+    notification_type = models.CharField(
+        max_length=20,
+        choices=NOTIFICATION_TYPES,
+        default='general'
+    )
+
+    is_read = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.recipient.username} - {self.title}"

@@ -12,7 +12,8 @@ from .models import (
     ServiceRequest,
     CommunityPost,
     HelpRequest,
-    Complaint
+    Complaint,
+    Notification
 )
 
 
@@ -384,14 +385,22 @@ def service_request(request, provider_id):
 
     if provider_service.provider == request.user:
         messages.error(request, "You cannot request your own service.")
-        return redirect('service_detail', service_slug=provider_service.service_category)
+        return redirect(
+            'service_detail',
+            service_slug=provider_service.service_category
+        )
 
     if request.method == 'POST':
 
-        request_message = request.POST.get('request_message', '').strip()
+        request_message = request.POST.get(
+            'request_message', ''
+        ).strip()
 
         if not request_message:
-            messages.error(request, "Please enter your service requirements.")
+            messages.error(
+                request,
+                "Please enter your service requirements."
+            )
 
         else:
             ServiceRequest.objects.create(
@@ -400,8 +409,27 @@ def service_request(request, provider_id):
                 request_message=request_message
             )
 
-            messages.success(request, "Your service request has been submitted successfully!")
-            return redirect('service_detail', service_slug=provider_service.service_category)
+            # Create Notification for Provider
+            Notification.objects.create(
+                recipient=provider_service.provider,
+                title="New Service Request",
+                message=(
+                    f"{request.user.username} has submitted "
+                    f"a request for your "
+                    f"{provider_service.get_service_category_display()} service."
+                ),
+                notification_type='service'
+            )
+
+            messages.success(
+                request,
+                "Your service request has been submitted successfully!"
+            )
+
+            return redirect(
+                'service_detail',
+                service_slug=provider_service.service_category
+            )
 
     context = {
         'provider_service': provider_service
@@ -431,6 +459,8 @@ def update_service_request(request, request_id, action):
             return redirect('provider_received_requests')
 
         service_request.status = 'accepted'
+        notification_title = "Service Request Accepted"
+        notification_message = "Your service request has been accepted by the provider."
         messages.success(request, "Service request accepted successfully!")
 
     elif action == 'reject':
@@ -440,6 +470,8 @@ def update_service_request(request, request_id, action):
             return redirect('provider_received_requests')
 
         service_request.status = 'rejected'
+        notification_title = "Service Request Rejected"
+        notification_message = "Your service request has been rejected by the provider."
         messages.success(request, "Service request rejected.")
 
     elif action == 'complete':
@@ -449,12 +481,23 @@ def update_service_request(request, request_id, action):
             return redirect('provider_received_requests')
 
         service_request.status = 'completed'
+        notification_title = "Service Completed"
+        notification_message = "Your requested service has been marked as completed."
         messages.success(request, "Service marked as completed!")
 
     else:
         return redirect('provider_received_requests')
 
     service_request.save()
+
+    # Notify User
+    Notification.objects.create(
+        recipient=service_request.user,
+        title=notification_title,
+        message=notification_message,
+        notification_type='service'
+    )
+
     return redirect('provider_received_requests')
 
 
@@ -591,6 +634,7 @@ def admin_service_request_management(request):
     )
 
 
+
 # Help & Assistance Page
 @login_required
 def help_assistance(request):
@@ -619,7 +663,27 @@ def help_assistance(request):
                 contact_number=contact_number
             )
 
-            messages.success(request, "Your help request has been submitted successfully!")
+            # Notify Admins
+            admins = User.objects.filter(
+                is_superuser=True,
+                is_active=True
+            )
+
+            for admin in admins:
+                Notification.objects.create(
+                    recipient=admin,
+                    title="New Help Request",
+                    message=(
+                        f"{request.user.username} has submitted "
+                        f"a new help request: {title}"
+                    ),
+                    notification_type='help'
+                )
+
+            messages.success(
+                request,
+                "Your help request has been submitted successfully!"
+            )
             return redirect('help_assistance')
 
     help_requests = HelpRequest.objects.select_related('user').exclude(
@@ -632,6 +696,7 @@ def help_assistance(request):
     }
 
     return render(request, 'help_assistance.html', context)
+
 
 
 # My Help Requests
@@ -688,6 +753,7 @@ def admin_help_request_management(request):
     )
 
 
+
 # Admin Update Help Request Status
 @user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
 @require_POST
@@ -702,6 +768,8 @@ def update_help_request(request, request_id, action):
             return redirect('admin_help_request_management')
 
         help_request.status = 'accepted'
+        notification_title = "Help Request Accepted"
+        notification_message = "Your help request has been accepted by the admin."
         messages.success(request, "Help request accepted successfully!")
 
     elif action == 'reject':
@@ -711,6 +779,8 @@ def update_help_request(request, request_id, action):
             return redirect('admin_help_request_management')
 
         help_request.status = 'rejected'
+        notification_title = "Help Request Rejected"
+        notification_message = "Your help request has been rejected by the admin."
         messages.success(request, "Help request rejected.")
 
     elif action == 'complete':
@@ -720,6 +790,8 @@ def update_help_request(request, request_id, action):
             return redirect('admin_help_request_management')
 
         help_request.status = 'completed'
+        notification_title = "Help Request Completed"
+        notification_message = "Your help request has been marked as completed."
         messages.success(request, "Help request marked as completed!")
 
     else:
@@ -727,7 +799,62 @@ def update_help_request(request, request_id, action):
         return redirect('admin_help_request_management')
 
     help_request.save()
+
+    # Notify User
+    Notification.objects.create(
+        recipient=help_request.user,
+        title=notification_title,
+        message=notification_message,
+        notification_type='help'
+    )
+
     return redirect('admin_help_request_management')
+
+
+
+# Admin Update Complaint
+@user_passes_test(
+    lambda user: user.is_authenticated and user.is_superuser
+)
+@require_POST
+def update_complaint(request, complaint_id):
+
+    complaint = get_object_or_404(
+        Complaint,
+        id=complaint_id
+    )
+
+    new_status = request.POST.get('status')
+    admin_response = request.POST.get('admin_response', '').strip()
+
+    valid_statuses = dict(Complaint.STATUS_CHOICES)
+
+    if new_status not in valid_statuses:
+        messages.error(request, "Invalid complaint status.")
+        return redirect('admin_complaint_management')
+
+    complaint.status = new_status
+    complaint.admin_response = admin_response
+    complaint.save()
+
+    # Notify User
+    Notification.objects.create(
+        recipient=complaint.user,
+        title="Complaint Updated",
+        message=(
+            f"Your complaint '{complaint.title}' has been updated. "
+            f"Current status: {complaint.get_status_display()}. "
+            f"Admin response: {admin_response if admin_response else 'No additional response.'}"
+        ),
+        notification_type='complaint'
+    )
+
+    messages.success(
+        request,
+        "Complaint updated successfully!"
+    )
+
+    return redirect('admin_complaint_management')
 
 
 # Admin Complaint Management
@@ -745,3 +872,120 @@ def admin_complaint_management(request):
         'admin_complaint_management.html',
         context
     )
+
+
+
+# User Complaint Submission
+@login_required
+def submit_complaint(request):
+
+    if request.method == 'POST':
+
+        title = request.POST.get('title', '').strip()
+        category = request.POST.get('category', '')
+        description = request.POST.get('description', '').strip()
+
+        if not title or not category or not description:
+            messages.error(request, "Please fill all required fields.")
+
+        elif category not in dict(Complaint.CATEGORY_CHOICES):
+            messages.error(request, "Invalid complaint category.")
+
+        else:
+            Complaint.objects.create(
+                user=request.user,
+                title=title,
+                category=category,
+                description=description
+            )
+
+            # Notify Admins
+            admins = User.objects.filter(
+                is_superuser=True,
+                is_active=True
+            )
+
+            for admin in admins:
+                Notification.objects.create(
+                    recipient=admin,
+                    title="New Complaint Submitted",
+                    message=(
+                        f"{request.user.username} has submitted "
+                        f"a new complaint: {title}"
+                    ),
+                    notification_type='complaint'
+                )
+
+            messages.success(
+                request,
+                "Your complaint has been submitted successfully!"
+            )
+
+            return redirect('submit_complaint')
+
+    context = {
+        'category_choices': Complaint.CATEGORY_CHOICES,
+    }
+
+    return render(request, 'submit_complaint.html', context)
+
+
+# My Complaints
+@login_required
+def my_complaints(request):
+
+    complaints = Complaint.objects.filter(
+        user=request.user
+    ).order_by('-created_at')
+
+    context = {
+        'complaints': complaints,
+    }
+
+    return render(
+        request,
+        'my_complaints.html',
+        context
+    )
+
+# My Notifications
+@login_required
+def my_notifications(request):
+
+    notifications = Notification.objects.filter(
+        recipient=request.user
+    ).order_by('-created_at')
+
+    unread_count = notifications.filter(is_read=False).count()
+
+    context = {
+        'notifications': notifications,
+        'unread_count': unread_count,
+    }
+
+    return render(
+        request,
+        'my_notifications.html',
+        context
+    )
+
+# Mark Notification as Read
+@login_required
+@require_POST
+def mark_notification_read(request, notification_id):
+
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        recipient=request.user
+    )
+
+    notification.is_read = True
+    notification.save()
+
+    return redirect('my_notifications')
+
+
+# About Page
+def about(request):
+    return render(request, 'about.html')

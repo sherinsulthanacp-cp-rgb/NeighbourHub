@@ -1,0 +1,584 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="about-section">
+
+    <div class="about-container">
+
+        <div class="about-content">
+            <span class="about-tag">ABOUT NEIGHBOURHUB</span>
+
+            <h1>Bringing Neighbours <span>Closer Together</span></h1>
+
+            <p>
+                NeighbourHub is a neighbourhood community platform
+                designed to connect people, share services and
+                make everyday life easier.
+            </p>
+
+            <p>
+                Our platform helps neighbours discover local service
+                providers, request assistance, share community updates
+                and build stronger connections.
+            </p>
+
+            <a href="{% url 'services' %}" class="about-btn">
+                Explore Services →
+            </a>
+        </div>
+
+        <div class="about-image">
+            <div class="about-icon">🏡</div>
+            <h2>Better Together</h2>
+            <p>Building a helpful and connected neighbourhood.</p>
+        </div>
+
+    </div>
+
+</section>
+<section class="mission-section">
+
+    <div class="mission-card">
+        <div class="mission-icon">🎯</div>
+        <h2>Our Mission</h2>
+        <p>
+            To connect neighbours with reliable local services
+            and make community support simple, accessible and helpful.
+        </p>
+    </div>
+
+    <div class="mission-card">
+        <div class="mission-icon">🌟</div>
+        <h2>Our Vision</h2>
+        <p>
+            To build a connected neighbourhood where people
+            support each other and grow together.
+        </p>
+    </div>
+
+</section>
+
+<section class="features-section">
+
+    <div class="features-heading">
+        <span>WHAT WE OFFER</span>
+        <h2>Our Platform Features</h2>
+        <p>Everything you need for a better neighbourhood.</p>
+    </div>
+
+    <div class="features-grid">
+
+        <div class="feature-card">
+            <div>🛠️</div>
+            <h3>Local Services</h3>
+            <p>Find trusted local service providers easily.</p>
+        </div>
+
+        <div class="feature-card">
+            <div>🤝</div>
+            <h3>Help & Assistance</h3>
+            <p>Request support and help people in your community.</p>
+        </div>
+
+        <div class="feature-card">
+            <div>💬</div>
+            <h3>Community Updates</h3>
+            <p>Share information and stay connected with neighbours.</p>
+        </div>
+
+        <div class="feature-card">
+            <div>🔔</div>
+            <h3>Notifications</h3>
+            <p>Get updates about your requests and activities.</p>
+        </div>
+
+        <div class="feature-card">
+            <div>👤</div>
+            <h3>User Profiles</h3>
+            <p>Manage your personal profile and account details.</p>
+        </div>
+
+        <div class="feature-card">
+            <div>📝</div>
+            <h3>Complaints</h3>
+            <p>Submit complaints and track their progress.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="why-section">
+
+    <div class="why-content">
+        <span>WHY NEIGHBOURHUB?</span>
+        <h2>Making Neighbourhood Life Easier</h2>
+
+        <p>
+            NeighbourHub brings local services, community support
+            and neighbourhood communication together in one place.
+            Our goal is to make connecting with neighbours easier.
+        </p>
+
+        <div class="why-points">
+            <p>✓ Easy to use platform</p>
+            <p>✓ Local community connection</p>
+            <p>✓ Simple service requests</p>
+            <p>✓ Better communication</p>
+        </div>
+    </div>
+
+    <div class="why-visual">
+        <div class="why-house">🏡</div>
+        <h2>One Community</h2>
+        <p>One Platform. Stronger Connections.</p>
+    </div>
+
+</section>
+
+
+<section class="contact-section">
+
+    <h2>Get in Touch</h2>
+    <p>Connect with NeighbourHub</p>
+
+    <div class="contact-links">
+
+        <a href="mailto:neighbourhub2026@gmail.com">
+            ✉️ Email
+        </a>
+
+        <a href="https://github.com/sherinsulthanacp-cp-rgb/NeighbourHub"
+           target="_blank" rel="noopener noreferrer">
+            💻 GitHub
+        </a>
+
+    </div>
+
+    <div class="developer-credit">
+        Designed & Developed by <strong>Sherin Sulthana</strong>
+        <p>© 2026 NeighbourHub. All Rights Reserved.</p>
+    </div>
+
+</section>
+
+<style>
+
+.about-section {
+    padding: 80px 8%;
+    background: #f8fafc;
+}
+
+.about-container {
+    max-width: 1150px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+}
+
+.about-content {
+    flex: 1;
+}
+
+.about-tag {
+    color: #4f46e5;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.about-content h1 {
+    font-size: 42px;
+    color: #1e293b;
+    margin: 18px 0;
+    line-height: 1.3;
+}
+
+.about-content h1 span {
+    color: #6366f1;
+}
+
+.about-content p {
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+}
+
+.about-btn {
+    display: inline-block;
+    background: #4f46e5;
+    color: white;
+    padding: 13px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin-top: 10px;
+}
+
+.about-btn:hover {
+    background: #3730a3;
+    color: white;
+}
+
+.about-image {
+    flex: 1;
+    min-height: 330px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    padding: 35px;
+}
+
+.about-icon {
+    font-size: 85px;
+    margin-bottom: 15px;
+}
+
+.about-image h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.about-image p {
+    color: #f1f5f9;
+    line-height: 1.7;
+}
+
+@media(max-width: 768px) {
+    .about-container {
+        flex-direction: column;
+    }
+
+    .about-content h1 {
+        font-size: 32px;
+    }
+
+    .about-image {
+        width: 100%;
+    }
+}
+
+
+.mission-section {
+    padding: 60px 8%;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    background: #ffffff;
+    flex-wrap: wrap;
+}
+
+.mission-card {
+    flex: 1;
+    min-width: 260px;
+    max-width: 480px;
+    padding: 40px 30px;
+    background: #f8fafc;
+    border-radius: 18px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    transition: 0.3s;
+}
+
+.mission-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+}
+
+.mission-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.mission-card h2 {
+    color: #4f46e5;
+    margin-bottom: 15px;
+}
+
+.mission-card p {
+    color: #64748b;
+    line-height: 1.8;
+}
+
+.features-section {
+    padding: 70px 8%;
+    background: #f8fafc;
+}
+
+.features-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.features-heading span {
+    color: #4f46e5;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.features-heading h2 {
+    font-size: 34px;
+    color: #1e293b;
+    margin: 12px 0;
+}
+
+.features-heading p {
+    color: #64748b;
+}
+
+.features-grid {
+    max-width: 1150px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.feature-card {
+    background: white;
+    padding: 30px 25px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+}
+
+.feature-card div {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.feature-card h3 {
+    color: #4f46e5;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: #64748b;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+@media(max-width: 768px) {
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 500px) {
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.why-section {
+    padding: 80px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+    background: white;
+}
+
+.why-content {
+    flex: 1;
+}
+
+.why-content > span {
+    color: #4f46e5;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.why-content h2 {
+    font-size: 34px;
+    color: #1e293b;
+    margin: 15px 0;
+}
+
+.why-content > p {
+    color: #64748b;
+    line-height: 1.8;
+}
+
+.why-points {
+    margin-top: 25px;
+}
+
+.why-points p {
+    color: #475569;
+    margin-bottom: 14px;
+    font-weight: 500;
+}
+
+.why-visual {
+    flex: 1;
+    min-height: 300px;
+    background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+    border-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+.why-house {
+    font-size: 85px;
+    margin-bottom: 15px;
+}
+
+.why-visual h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.why-visual p {
+    color: #ede9fe;
+}
+
+@media(max-width: 768px) {
+    .why-section {
+        flex-direction: column;
+    }
+
+    .why-content h2 {
+        font-size: 28px;
+    }
+
+    .why-visual {
+        width: 100%;
+    }
+}
+
+.credit-section {
+    padding: 65px 20px;
+    background: linear-gradient(135deg, #1e1b4b, #4338ca, #6d28d9);
+    text-align: center;
+    color: white;
+}
+
+.credit-icon {
+    font-size: 50px;
+    margin-bottom: 12px;
+}
+
+.credit-section h2 {
+    font-size: 30px;
+    letter-spacing: 4px;
+    margin-bottom: 25px;
+}
+
+.credit-label {
+    color: #ddd6fe;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.credit-section h3 {
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.credit-description {
+    color: #e0e7ff;
+    font-size: 14px;
+}
+
+.credit-line {
+    width: 70px;
+    height: 3px;
+    background: #c4b5fd;
+    margin: 25px auto;
+    border-radius: 5px;
+}
+
+.credit-year {
+    color: #c7d2fe;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 0;
+}
+.contact-section {
+    padding: 35px 20px 20px;
+    background: #f8fafc;
+    text-align: center;
+}
+
+.contact-section h2 {
+    color: #1e293b;
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.contact-section > p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.contact-links a {
+    text-decoration: none;
+    color: #4f46e5;
+    background: white;
+    border: 1px solid #c7d2fe;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.contact-links a:hover {
+    background: #4f46e5;
+    color: white;
+}
+
+.developer-credit {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+}
+
+.developer-credit strong {
+    color: #4f46e5;
+}
+
+.developer-credit p {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 8px;
+}
+</style>
+
+
+
+{% endblock %}
